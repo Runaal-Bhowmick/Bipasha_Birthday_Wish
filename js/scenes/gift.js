@@ -140,7 +140,6 @@
     var b = href
       ? BDAY.ui.linkTape('gift.play', href, 'play-gift')
       : BDAY.ui.tape('gift.play', 'play-gift');
-    if (href) b.removeAttribute('target');
     b.className = 'tape gift-play';
     b.setAttribute('hidden', '');
     var labelText = b.textContent;
