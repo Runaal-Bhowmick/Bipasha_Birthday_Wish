@@ -3,7 +3,7 @@
    Surprise/Tape theme with an inline SVG gift box, FX burst, and masking-tape controls. */
 (function (BDAY) {
   'use strict';
-  var C = null, stage = null, boxBtn = null, noteEl = null, openBtn = null, playBtn = null, replayBtn = null, relightBtn = null;
+  var C = null, stage = null, curtains = null, boxBtn = null, noteEl = null, openBtn = null, playBtn = null, replayBtn = null, relightBtn = null;
   var opened = false, opening = false, fxHandle = null;
 
   function U() { return BDAY.util; }
@@ -210,7 +210,12 @@
     playBtn = buildPlayButton();
     var hero = el('div', { class: 'gift-hero' }, boxBtn, playBtn);
     stage.appendChild(hero);
+    curtains = el('div', { class: 'gift-curtains', 'aria-hidden': 'true' },
+      el('div', { class: 'gift-curtain gift-curtain--left' }),
+      el('div', { class: 'gift-curtain gift-curtain--right' })
+    );
     root.appendChild(stage);
+    root.appendChild(curtains);
 
     noteEl = el('p', { class: 'note', hidden: true });
     openBtn = ui.tape('gift.open', 'open-gift');
@@ -247,18 +252,26 @@
     boxBtn.removeAttribute('aria-disabled');
     playBtn.classList.remove('is-popped');
 
-    [openBtn, playBtn, replayBtn, relightBtn].forEach(function (b) { if (b) b.hidden = true; });
-    if (BDAY.ui.text(noteEl, 'gift.closedNote', null, { say: true })) noteEl.removeAttribute('hidden');
-    else noteEl.setAttribute('hidden', '');
+    /* start with curtains closed across the stage before unveiling */
+    curtains.classList.remove('is-open');
+    void curtains.offsetWidth;
+
+    [noteEl, openBtn, playBtn, replayBtn, relightBtn].forEach(function (b) { if (b) b.setAttribute('hidden', ''); });
 
     placeSpot();
-    BDAY.room.cue('spot', { ms: ctx.reduced ? 200 : 800 });
+    BDAY.room.cue('spot', { ms: ctx.reduced ? 200 : 900 });
     if (BDAY.audio.state() === 'playing') BDAY.audio.duck(0.6, 800);
     BDAY.ui.chrome.mode('on');
     ctx.phase('closed');
 
-    ctx.at(280, function () {
+    ctx.at(ctx.reduced ? 120 : 320, function () {
+      curtains.classList.add('is-open');
+      BDAY.sfx.play('flip', { gain: 0.45 });
+    });
+
+    ctx.at(ctx.reduced ? 280 : 950, function () {
       placeSpot();
+      if (BDAY.ui.text(noteEl, 'gift.closedNote', null, { say: true })) BDAY.ui.show(noteEl);
       BDAY.ui.show(openBtn, { focus: true });
     });
   }
@@ -285,6 +298,7 @@
       boxBtn.removeAttribute('aria-disabled');
     }
     if (playBtn) playBtn.classList.remove('is-popped');
+    if (curtains) curtains.classList.remove('is-open');
     [noteEl, openBtn, playBtn, replayBtn, relightBtn].forEach(function (n) { if (n) n.setAttribute('hidden', ''); });
   }
 

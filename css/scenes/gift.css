@@ -14,8 +14,43 @@
   .scene--gift{--gift-size:clamp(220px, min(28vw, 38dvh), 310px);--gift-cy:47%}
 }
 
+/* ---- theater curtains unveiling the gift on entry ---- */
+.scene--gift .gift-curtains{
+  position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden;
+}
+.scene--gift .gift-curtain{
+  position:absolute;top:-4%;bottom:-4%;width:53%;
+  background:
+    linear-gradient(180deg, rgba(var(--rgb-midnight),.88), rgba(var(--rgb-midnight),.08) 22%, rgba(var(--rgb-midnight),.18) 76%, rgba(var(--rgb-midnight),.92)),
+    repeating-linear-gradient(90deg, #1b0a18 0 14px, #3b1228 24px, #581b39 34px, #2b0e1f 46px, #190916 56px);
+  box-shadow:inset 0 0 40px rgba(var(--rgb-midnight),.75);
+  transition:transform calc(1150ms * var(--t-scale)) var(--ease-inout),
+    opacity calc(400ms * var(--t-scale)) var(--ease-out);
+  will-change:transform;
+}
+.scene--gift .gift-curtain--left{
+  left:0;transform:translateX(0);
+  border-right:2px solid rgba(217,180,128,.36);
+  box-shadow:inset -18px 0 36px rgba(var(--rgb-midnight),.72), 10px 0 28px rgba(0,0,0,.65);
+}
+.scene--gift .gift-curtain--right{
+  right:0;transform:translateX(0);
+  border-left:2px solid rgba(217,180,128,.36);
+  box-shadow:inset 18px 0 36px rgba(var(--rgb-midnight),.72), -10px 0 28px rgba(0,0,0,.65);
+}
+.scene--gift .gift-curtain::after{
+  content:"";position:absolute;top:0;bottom:0;width:12px;
+  background:linear-gradient(180deg, rgba(var(--rgb-tungsten),.25), rgba(217,180,128,.12) 50%, rgba(var(--rgb-tungsten),.18));
+  opacity:.7;
+}
+.scene--gift .gift-curtain--left::after{right:0}
+.scene--gift .gift-curtain--right::after{left:0}
+
+.scene--gift .gift-curtains.is-open .gift-curtain--left{transform:translateX(-104%)}
+.scene--gift .gift-curtains.is-open .gift-curtain--right{transform:translateX(104%)}
+
 .scene--gift .gift-stage{
-  position:absolute;left:0;right:0;
+  position:absolute;left:0;right:0;z-index:1;
   top:calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-2));
   bottom:calc(var(--dock-h) + var(--sp-5) + env(safe-area-inset-bottom));
   display:grid;place-items:center;pointer-events:none;
@@ -164,5 +199,8 @@
   .scene--gift .gift-box.is-opening .gift-lid,
   .scene--gift .gift-box.is-opened .gift-sparkle,
   .scene--gift .gift-play.is-popped{animation:none}
+  .scene--gift .gift-curtain{transition:opacity calc(200ms * var(--t-scale)) linear}
+  .scene--gift .gift-curtains.is-open .gift-curtain--left,
+  .scene--gift .gift-curtains.is-open .gift-curtain--right{transform:translateX(0);opacity:0}
   .scene--gift .gift-aura,.scene--gift .gift-rays,.scene--gift .gift-sparkles,.scene--gift .gift-interior{transition:none}
 }
