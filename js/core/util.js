@@ -232,12 +232,12 @@
   }
 
   /* ---- URL parameters (SPEC 6.7), parsed once ---- */
-  var KNOWN = ['preview', 'scene', 'fast', 'debug', 'name', 'lights', 'from', 'reply', 'date', 'now',
+  var KNOWN = ['preview', 'scene', 'fast', 'debug', 'name', 'lights', 'from', 'reply', 'gift', 'date', 'now',
     'age', 'candles', 'photos', 'shapes', 'lines', 'audio', 'tier', 'crash'];
   function dec(s) { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return String(s); } }
   function parseParams() {
     var p = { preview: false, scene: null, fast: false, debug: false, name: null, lights: null, from: null,
-      reply: null, date: null, now: null, age: null, candles: null, photos: null, shapes: false, lines: null,
+      reply: null, gift: null, date: null, now: null, age: null, candles: null, photos: null, shapes: false, lines: null,
       audio: null, tier: null, crash: null, qa: false };
     var q = '';
     try { q = String(location.search || '').replace(/^\?/, ''); } catch (e) { /* ignore */ }

@@ -7,7 +7,7 @@
 (function (BDAY) {
   'use strict';
   var VB_W = 120, VB_H = 300, BULB_Y = 74 / 300; /* the art's viewBox and where the bulb sits in it */
-  var lamp, glow, bulb, lit, dir, title, playbill, credit, replay, read, reply, relight;
+  var lamp, glow, bulb, lit, dir, title, playbill, credit, toGift, read, reply, relight;
   var spot = null, on = false, WAIT = 'curtain-wait', UNLIT = 0.35, gaffers;
   var LAND = '(orientation: landscape) and (max-height: 500px)';
 
@@ -52,7 +52,7 @@
     n.overflowWrap = n.width = '';
     if (word > room && fs > 0) n.fontSize = 'max(var(--step-1), ' + Math.floor(fs * room / word * 10) / 10 + 'px)';
   }
-  function controls() { return [replay, read, reply, relight].filter(Boolean); }
+  function controls() { return [toGift, read, reply, relight].filter(Boolean); }
   function offers(b) { return b !== read || (BDAY.cfg.cards && BDAY.cfg.cards.length > 0); }
 
   /* ---- layout: measure the dock's final state in a hidden clone, then stand the lamp above it,
@@ -181,17 +181,18 @@
       playbill = el('p', { class: 'label curtain-playbill', 'data-part': 'text', hidden: true });
       credit = el('p', { class: 'note', 'data-part': 'text', hidden: true });
       var bill = el('div', { class: 'curtain-bill' }, dir, title, playbill, credit);
-      replay = ui.tape('curtain.replay', 'replay');
+      toGift = ui.tape('curtain.toGift', 'to-gift');
+      toGift.classList.add('curtain-gift');
       read = ui.tape('card.readAll', 'read-all', { variant: 'gaffer' });
       reply = c.replyLink ? ui.linkTape(c.from ? 'curtain.reply' : 'curtain.replyNoName', c.replyLink, 'reply') : null;
       relight = ui.ghost('curtain.relight', 'relight');
       controls().forEach(function (b) { b.setAttribute('data-part', b === read ? 'read' : 'ctl'); });
       /* the gaffer row leaves the layout when it has nothing to hold (no cards and no reply link) */
       gaffers = el('div', { class: 'dock__row curtain-gaffers', hidden: !(offers(read) || reply) }, read, reply);
-      var acts = el('div', { class: 'curtain-acts' }, el('div', { class: 'dock__row' }, replay), gaffers, relight);
+      var acts = el('div', { class: 'curtain-acts' }, el('div', { class: 'dock__row' }, toGift), gaffers, relight);
       ctx.dock.appendChild(bill);
       ctx.dock.appendChild(acts);
-      ctx.action('replay', function () { BDAY.director.replay(); });
+      ctx.action('to-gift', function () { ctx.next(); });
       ctx.action('relight', function () { BDAY.director.relight(); });
     },
     enter: function (ctx) {
@@ -242,7 +243,7 @@
       ctx.at(4400, function () {
         ctx.phase('ghost');
         [read, reply, relight].forEach(function (b) { if (b && offers(b)) reveal(b); });
-        reveal(replay, { focus: true });
+        reveal(toGift, { focus: true });
       });
     },
     resize: function (ctx) { layout(ctx); },

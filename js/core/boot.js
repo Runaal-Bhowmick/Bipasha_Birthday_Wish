@@ -36,8 +36,9 @@
     };
     var hand = c.lines.join(' ') + ' ' + c.photos.map(function (p) { return p.caption; }).join(' ') + ' ' +
       words(['dark.cordLabel', 'dark.playRecord', 'record.projectorOn', 'projector.next', 'projector.bringCake', 'cake.strike',
-        'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.lightsOff', 'card.readAll', 'letter.save',
-        'letter.heading', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName']);
+        'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.lightsOff', 'card.readAll',
+        'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
+        'gift.open', 'gift.play', 'letter.save', 'letter.heading']);
     var script = [c.name, c.nickname, c.from].join(' ');
     return [
       { spec: '400 100px "Bungee Hairline"', text: (c.lights || '') + 'H', family: 'Bungee Hairline' },

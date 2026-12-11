@@ -53,11 +53,11 @@
     if (dropped) pending.push(['signEmoji', { lights: s }]);
     return s;
   }
-  function replyLink(v) {
+  function safeLink(v, noteKey) {
     var s = str(v).trim();
     if (!s) return '';
     if (/^(https?:|mailto:|sms:|tel:)/i.test(s)) return s;
-    pending.push(['replyRefused', {}]);
+    pending.push([noteKey || 'replyRefused', {}]);
     return '';
   }
   function birthday(v) {
@@ -185,7 +185,8 @@
     out.from = safe(function () { return str(p.from != null ? p.from : r.from).trim(); }, '');
     out.lights = safe(function () { return signText(p.lights != null ? p.lights : r.lights, out); }, '');
     out.portrait = safe(function () { return str(r.portrait).trim(); }, '');
-    out.replyLink = safe(function () { return replyLink(p.reply != null ? p.reply : r.replyLink); }, '');
+    out.replyLink = safe(function () { return safeLink(p.reply != null ? p.reply : r.replyLink, 'replyRefused'); }, '');
+    out.giftLink = safe(function () { return safeLink(p.gift != null ? p.gift : r.giftLink, 'giftRefused'); }, '');
     out.birthday = safe(function () { return birthday(p.date != null ? p.date : r.birthdayDate); }, null);
     out.age = safe(function () {
       var a = num(p.age != null ? p.age : r.age);

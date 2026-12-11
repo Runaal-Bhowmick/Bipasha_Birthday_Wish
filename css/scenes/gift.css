@@ -1,0 +1,167 @@
+/* =====================================================================
+   css/scenes/gift.css · scene 7 `gift`: open your gift (between card & curtain)
+   Prefix: gift-. Values: tokens.css and scene-local --gift-* properties.
+   ===================================================================== */
+
+.scene--gift{
+  --gift-size:min(68vw, 38vh, 290px);
+  --gift-cy:46%;
+}
+@supports (height:1dvh){
+  .scene--gift{--gift-size:min(68vw, 38dvh, 290px)}
+}
+@media (min-width:760px){
+  .scene--gift{--gift-size:clamp(220px, min(28vw, 38dvh), 310px);--gift-cy:47%}
+}
+
+.scene--gift .gift-stage{
+  position:absolute;left:0;right:0;
+  top:calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-2));
+  bottom:calc(var(--dock-h) + var(--sp-5) + env(safe-area-inset-bottom));
+  display:grid;place-items:center;pointer-events:none;
+}
+
+.scene--gift .gift-hero{
+  position:relative;width:var(--gift-size);height:var(--gift-size);
+}
+
+.scene--gift .gift-box{
+  position:relative;display:block;width:100%;height:100%;
+  padding:0;border:0;background:none;border-radius:var(--r-focus);cursor:pointer;
+  pointer-events:auto;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.scene--gift .gift-box:focus-visible{outline:var(--focus-ring);outline-offset:8px}
+.scene--gift .gift-box[aria-disabled="true"]{cursor:default;pointer-events:none}
+
+.scene--gift .gift-svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* ---- closed state: subtle inviting anticipation pulse ---- */
+.scene--gift .gift-wrap{
+  transform-box:fill-box;transform-origin:50% 88%;
+  transition:transform calc(300ms * var(--t-scale)) var(--ease-out);
+}
+.scene--gift .gift-box:not(.is-opening):not(.is-opened) .gift-wrap{
+  animation:gift-idle calc(3600ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+@media (hover:hover){
+  .scene--gift .gift-box:not(.is-opening):not(.is-opened):hover .gift-wrap{
+    transform:translateY(-4px) scale(1.02);
+  }
+}
+@keyframes gift-idle{
+  0%,68%,100%{transform:translateY(0) rotate(0deg) scale(1)}
+  74%{transform:translateY(-3px) rotate(-1.6deg) scale(1.01)}
+  80%{transform:translateY(-5px) rotate(1.6deg) scale(1.015)}
+  86%{transform:translateY(-2px) rotate(-1deg) scale(1.005)}
+  92%{transform:translateY(0) rotate(0deg) scale(1)}
+}
+
+/* ---- interior glow, light beams & sparkles ---- */
+.scene--gift .gift-aura,
+.scene--gift .gift-rays,
+.scene--gift .gift-sparkles,
+.scene--gift .gift-interior{
+  opacity:0;
+  transition:opacity calc(550ms * var(--t-scale)) var(--ease-out);
+}
+.scene--gift .gift-aura{
+  transform-box:fill-box;transform-origin:50% 62%;
+  transform:scale(.55);
+  transition:opacity calc(600ms * var(--t-scale)) var(--ease-out),
+    transform calc(700ms * var(--t-scale)) var(--ease-out);
+}
+.scene--gift .gift-rays{
+  transform-box:fill-box;transform-origin:50% 100%;
+  transform:scaleY(.35);
+  transition:opacity calc(550ms * var(--t-scale)) var(--ease-out),
+    transform calc(700ms * var(--t-scale)) var(--ease-spring);
+}
+.scene--gift .gift-box.is-opening .gift-interior,
+.scene--gift .gift-box.is-opened .gift-interior{opacity:1}
+.scene--gift .gift-box.is-opening .gift-aura,
+.scene--gift .gift-box.is-opened .gift-aura{opacity:1;transform:scale(1.08)}
+.scene--gift .gift-box.is-opening .gift-rays,
+.scene--gift .gift-box.is-opened .gift-rays{opacity:.9;transform:scaleY(1)}
+.scene--gift .gift-box.is-opened .gift-sparkles{opacity:1}
+
+.scene--gift .gift-box.is-opened .gift-sparkle{
+  animation:gift-twinkle calc(2200ms * var(--t-scale)) var(--ease-inout) infinite;
+  animation-delay:var(--sd, 0s);
+}
+@keyframes gift-twinkle{
+  0%,100%{opacity:.35;transform:translateY(0) scale(.85)}
+  50%{opacity:1;transform:translateY(-5px) scale(1.12)}
+}
+
+/* ---- lid opening animation ---- */
+.scene--gift .gift-lid{
+  transform-box:fill-box;transform-origin:20% 80%;
+}
+.scene--gift .gift-box.is-opening .gift-wrap{
+  animation:gift-pop calc(480ms * var(--t-scale)) var(--ease-out) both;
+}
+@keyframes gift-pop{
+  0%{transform:scale(1, 1)}
+  24%{transform:scale(1.05, .92)}
+  56%{transform:scale(.97, 1.05) translateY(-6px)}
+  100%{transform:scale(1, 1) translateY(0)}
+}
+.scene--gift .gift-box.is-opening .gift-lid{
+  animation:gift-lid-off calc(760ms * var(--t-scale)) var(--ease-out) calc(110ms * var(--t-scale)) both;
+}
+.scene--gift .gift-box.is-opened .gift-lid{
+  opacity:0;transform:translate(-34px, -96px) rotate(-26deg);pointer-events:none;
+}
+@keyframes gift-lid-off{
+  0%{opacity:1;transform:translate(0, 0) rotate(0deg)}
+  35%{opacity:1;transform:translate(-14px, -64px) rotate(-15deg)}
+  70%{opacity:.78;transform:translate(-28px, -88px) rotate(-23deg)}
+  100%{opacity:0;transform:translate(-34px, -96px) rotate(-26deg)}
+}
+
+/* ---- Play button popping out from inside the open box ---- */
+.scene--gift .gift-play{
+  position:absolute;left:50%;top:16%;z-index:2;
+  translate:-50% 0;white-space:nowrap;
+}
+.scene--gift .gift-play.is-popped{
+  animation:gift-play-pop calc(560ms * var(--t-scale)) var(--ease-spring) both;
+}
+@keyframes gift-play-pop{
+  0%{opacity:0;translate:-50% 72px;scale:.28}
+  55%{opacity:1;translate:-50% -10px;scale:1.08}
+  80%{translate:-50% 3px;scale:.97}
+  100%{opacity:1;translate:-50% 0;scale:1}
+}
+.scene--gift .gift-play-icon{
+  width:.85em;height:.85em;flex:none;fill:currentColor;
+}
+
+/* ---- dock controls ---- */
+.scene-ui--gift .gift-acts{
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);
+}
+.scene-ui--gift .dock .note{min-height:1.4em}
+
+@media (orientation:portrait) and (max-height:700px){
+  .scene-ui--gift .gift-acts{gap:var(--sp-3)}
+}
+
+/* landscape phones: box on the left 60 %, dock on the right 40 % */
+@media (orientation:landscape) and (max-height:500px){
+  .scene--gift .gift-stage{
+    right:40%;bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+  .scene--gift{--gift-size:min(46vw, 56dvh, 230px)}
+}
+
+/* ---- reduced motion ---- */
+@media (prefers-reduced-motion:reduce){
+  .scene--gift .gift-box:not(.is-opening):not(.is-opened) .gift-wrap,
+  .scene--gift .gift-box.is-opening .gift-wrap,
+  .scene--gift .gift-box.is-opening .gift-lid,
+  .scene--gift .gift-box.is-opened .gift-sparkle,
+  .scene--gift .gift-play.is-popped{animation:none}
+  .scene--gift .gift-aura,.scene--gift .gift-rays,.scene--gift .gift-sparkles,.scene--gift .gift-interior{transition:none}
+}

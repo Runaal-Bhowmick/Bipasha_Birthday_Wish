@@ -30,6 +30,7 @@ window.BDAY_CONFIG = {
   from: "",              // your name. "" = your name is never shown anywhere
   replyLink: "",         // optional: a link she can tap at the very end to message you,
                          // e.g. "https://wa.me/6281234567890". "" = no button
+  giftLink: "https://www.youtube.com/watch?v=zEenUSNHwaU&pp=ugUHEgVlbi1JTg%3D%3D", // link opened by the "Play" button after she opens the gift
 
   /* ---------- 3. Dates and clocks ----------------------------------------- */
   birthdayDate: "",      // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
@@ -227,6 +228,14 @@ a very happy birthday babyy ❤️
       lightsOff: "Turn off the lights",
       readAll: "Read it all at once"
     },
+    gift: {                                               // scene 8: the gift (last scene)
+      closedNote: "(Go on. Open it.)",
+      open: "Open your gift",
+      openAria: "Tap to open your gift",
+      openedNote: "(This one’s for you, {name}.)",
+      play: "Play",
+      playMissing: "(Add your giftLink in config.js)"
+    },
     letter: {                                             // the whole message on one page
       heading: "For {nickname}",
       stamp: "({date} · {time})",
@@ -242,6 +251,7 @@ a very happy birthday babyy ❤️
       title: "Happy birthday, {name}.",
       playbill: "Opening night · {date} · {time}",
       credit: "Lights, music and words by {from}.",
+      toGift: "A gift for you",
       replay: "Start from the top",
       relight: "or light the candles again",
       reply: "Write back to {from}",
@@ -262,6 +272,7 @@ a very happy birthday babyy ❤️
       dateInvalid: "birthdayDate “{value}” isn’t a date like 2026-12-01, so there’s no countdown.",
       cardSplit: "A card had more than 5 lines, so it was split to fit.",
       replyRefused: "replyLink should start with https://, so the Write back button is hidden.",
+      giftRefused: "giftLink should start with https://, so it was skipped.",
       missingText: "Some words are missing in config.js: {key}.",
       unknownWord: "{key} has {word}, which the page doesn’t know, so it’s left out. Check the spelling."
     }

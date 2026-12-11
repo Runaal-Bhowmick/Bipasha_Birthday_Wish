@@ -31,6 +31,16 @@
 /* the gaps leave room for the 6 px focus ring around a tilted tape, so a ring never touches the tape next to it */
 .scene-ui--curtain .curtain-acts{display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);margin-top:var(--sp-2)}
 .scene-ui--curtain .curtain-gaffers{gap:var(--sp-4) var(--sp-5)}
+.scene-ui--curtain .curtain-gift{animation:curtain-heartbeat calc(1050ms * var(--t-scale)) ease-in-out infinite}
+@media (hover:hover){ .scene-ui--curtain .curtain-gift:hover{animation-play-state:paused} }
+@keyframes curtain-heartbeat{
+  0%,100%{scale:1}
+  14%{scale:1.08}
+  28%{scale:1}
+  42%{scale:1.055}
+  62%{scale:1}
+}
+@media (prefers-reduced-motion:reduce){ .scene-ui--curtain .curtain-gift{animation:none} }
 @media (min-width:760px){ .scene-ui--curtain .curtain-acts{gap:var(--sp-5)} }   /* wider tapes tilt further at their ends */
 
 /* short portrait phones (360 × 640): the bill and the ways forward close up so the ghost light keeps its room */
