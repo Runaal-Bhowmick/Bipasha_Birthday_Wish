@@ -467,7 +467,7 @@
 
   BDAY.scene('gift', {
     phases: ['closed', 'opening', 'opened'],
-    entry: { action: 'to-gift', label: 'curtain.toGift', via: 'dip' },
+    entry: { action: 'to-gift', label: 'sleigh.toGift', via: 'dip' },
     mount: mount,
     enter: enter,
     exit: exit,

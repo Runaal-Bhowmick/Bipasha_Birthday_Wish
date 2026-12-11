@@ -9,7 +9,26 @@
   }
   function step(fn) { try { return fn(); } catch (err) { report(err); return undefined; } }
   function realWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function windowLoaded() {
+    if (document.readyState === 'complete') return Promise.resolve();
+    return new Promise(function (resolve) {
+      window.addEventListener('load', resolve, { once: true });
+    });
+  }
+  function dismissLoader(instant) {
+    var el = document.getElementById('site-loader');
+    if (!el) return Promise.resolve();
+    if (instant) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      return Promise.resolve();
+    }
+    el.classList.add('is-leaving');
+    return realWait(520).then(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
   function broken() {
+    dismissLoader(true);
     var p = document.querySelector('.panel-note--broken');
     if (p) p.removeAttribute('hidden');
     console.error('[boot] config.js did not run: look for a typo');
@@ -34,10 +53,16 @@
     var words = function (keys) {
       return keys.map(function (k) { return t.has(k) ? t(k) || '' : ''; }).join(' ');
     };
-    var hand = c.lines.join(' ') + ' ' + c.photos.map(function (p) { return p.caption; }).join(' ') + ' ' +
-      words(['dark.cordLabel', 'dark.playRecord', 'record.projectorOn', 'projector.next', 'projector.bringCake', 'cake.strike',
-        'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.lightsOff', 'card.readAll',
-        'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
+    var calCaps = c.ui && c.ui.calendar && Array.isArray(c.ui.calendar.captions) ? c.ui.calendar.captions.join(' ') : '';
+    var blessings = c.ui && c.ui.river && Array.isArray(c.ui.river.blessings) ? c.ui.river.blessings.join(' ') : '';
+    var hand = c.lines.join(' ') + ' ' + calCaps + ' ' + blessings + ' ' + c.photos.map(function (p) { return p.caption; }).join(' ') + ' ' +
+      words(['dark.cordLabel', 'dark.playRecord', 'record.toCalendar', 'record.projectorOn', 'calendar.celebrate',
+        'calendar.mondayJoke', 'calendar.birthday', 'fog.toProjector',
+        'projector.next', 'projector.toLantern',
+        'projector.bringCake', 'lantern.release', 'lantern.bringCake', 'cake.strike',
+        'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.toRiver', 'card.lightsOff', 'card.readAll',
+        'river.lightsOff', 'curtain.toFog', 'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
+        'fog.toGift', 'sleigh.label', 'mascot.say', 'mascot.blush', 'mascot.dance', 'mascot.cheer',
         'gift.open', 'gift.play', 'letter.save', 'letter.heading']);
     var script = [c.name, c.nickname, c.from].join(' ');
     return [
@@ -63,6 +88,7 @@
   }
 
   async function boot() {
+    var startedAt = Date.now();
     /* 1. config and core present? */
     if (!window.BDAY_CONFIG || typeof window.BDAY_CONFIG !== 'object' || Array.isArray(window.BDAY_CONFIG) ||
       CORE.some(function (m) { return !BDAY[m]; })) { broken(); return; }
@@ -99,8 +125,11 @@
     step(function () { BDAY.director.init(); });
     step(function () { BDAY.emit('boot'); });
     if (p.debug) step(hud);
-    /* 8. no flash of fallback faces that are about to arrive */
-    await Promise.race([BDAY.fonts.ready, realWait(1500)]);
+    /* 8. keep the startup loader running until document, fonts and photos finish loading */
+    await Promise.all([windowLoaded(), BDAY.fonts.ready, BDAY.photos.ready]);
+    var minHold = p.fast ? 0 : Math.max(0, 650 - (Date.now() - startedAt));
+    if (minHold > 0) await realWait(minHold);
+    await dismissLoader(!!p.fast);
     /* 9. rehearsal panels, then the show */
     try { await panels(); } catch (err) { report(err); }
     step(function () { BDAY.director.start(); });
@@ -114,5 +143,5 @@
       else go();
     });
   }
-  boot().catch(report);
+  boot().catch(function (err) { report(err); dismissLoader(true); });
 })(window.BDAY = window.BDAY || {});

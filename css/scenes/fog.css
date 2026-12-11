@@ -1,0 +1,111 @@
+/* =====================================================================
+   css/scenes/fog.css · scene 3 `fog`: snowy, steamy night window.
+   Drag across the fogged glass to reveal the picture; stop and it
+   slowly mists back over.
+   ===================================================================== */
+
+.scene--fog{overflow:hidden}
+
+/* ---- gently falling snow outside at night ---- */
+.scene--fog .fog-snow{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.scene--fog .fog-flake{
+  position:absolute;top:-6%;border-radius:50%;
+  background:rgba(var(--rgb-wick), var(--fo, .55));
+  box-shadow:0 0 6px rgba(var(--rgb-moon),.35);
+  animation:fog-snowfall var(--fd, 8s) linear var(--fdel, 0s) infinite;
+}
+@keyframes fog-snowfall{
+  0%{transform:translate3d(0, 0, 0)}
+  50%{transform:translate3d(var(--fx, 14px), 55vh, 0)}
+  100%{transform:translate3d(calc(var(--fx, 14px) * -.5), 112vh, 0)}
+}
+
+/* ---- centered window frame above the dock ---- */
+.scene--fog .fog-stage{
+  position:absolute;left:0;right:0;
+  top:calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-3));
+  bottom:calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--sp-2));
+  display:grid;place-items:center;
+  padding:0 var(--gutter);
+  pointer-events:none;
+}
+
+.scene--fog .fog-window{
+  position:relative;
+  --fog-ar:0.72;
+  width:min(76vw, 360px, calc((100vh - var(--chrome-h) - var(--dock-h) - 56px) * var(--fog-ar)));
+  width:min(76vw, 360px, calc((100dvh - var(--chrome-h) - var(--dock-h) - 56px) * var(--fog-ar)));
+  aspect-ratio:var(--fog-ar);
+  border-radius:var(--r-card);
+  border:7px solid #1C2035;
+  background:#0D1022;
+  box-shadow:0 24px 50px -12px rgba(0,0,0,.8), inset 0 0 0 1px rgba(var(--rgb-moon),.22);
+  overflow:hidden;pointer-events:auto;
+  touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.scene--fog .fog-window:focus{outline:none}
+.scene--fog .fog-window:focus-visible{outline:var(--focus-ring);outline-offset:6px}
+
+/* subtle warm sill edge under the window */
+.scene--fog .fog-window::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:4px;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg, transparent, rgba(var(--rgb-tungsten),.2), transparent);
+}
+
+.scene--fog .fog-photo{
+  display:block;width:100%;height:100%;object-fit:cover;
+  pointer-events:none;-webkit-user-drag:none;
+}
+
+.scene--fog .fog-canvas{
+  position:absolute;inset:0;z-index:2;
+  display:block;width:100%;height:100%;
+  cursor:grab;touch-action:none;
+  transition:opacity calc(250ms * var(--t-scale)) var(--ease-out);
+}
+.scene--fog .fog-canvas:active{cursor:grabbing}
+
+/* 2x2 window pane mullions over the glass */
+.scene--fog .fog-panes{
+  position:absolute;inset:0;z-index:3;pointer-events:none;
+  box-shadow:inset 0 0 18px rgba(var(--rgb-midnight),.45);
+}
+.scene--fog .fog-panes::before,
+.scene--fog .fog-panes::after{
+  content:"";position:absolute;background:rgba(24,28,48,.78);
+  box-shadow:0 0 0 1px rgba(var(--rgb-moon),.12);
+}
+.scene--fog .fog-panes::before{left:50%;top:0;bottom:0;width:5px;translate:-50% 0}
+.scene--fog .fog-panes::after{top:50%;left:0;right:0;height:5px;translate:0 -50%}
+
+/* landscape phones */
+@media (orientation:landscape) and (max-height:500px){
+  .scene--fog .fog-stage{
+    right:40%;bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+  .scene--fog .fog-window{
+    width:min(44vw, calc((100vh - var(--chrome-h) - 24px) * var(--fog-ar)));
+    width:min(44vw, calc((100dvh - var(--chrome-h) - 24px) * var(--fog-ar)));
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scene--fog .fog-flake{animation:none;opacity:0}
+  .scene--fog .fog-window.is-peek .fog-canvas{opacity:.08}
+  .scene-ui--fog .fog-gift{animation:none}
+}
+
+.scene-ui--fog .fog-gift{
+  animation:fog-heartbeat calc(1050ms * var(--t-scale)) ease-in-out infinite;
+}
+@media (hover:hover){ .scene-ui--fog .fog-gift:hover{animation-play-state:paused} }
+@keyframes fog-heartbeat{
+  0%,100%{scale:1}
+  14%{scale:1.08}
+  28%{scale:1}
+  42%{scale:1.055}
+  62%{scale:1}
+}

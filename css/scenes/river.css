@@ -1,0 +1,139 @@
+/* =====================================================================
+   css/scenes/river.css · scene 8 `river`: glowing paper boats carrying
+   blessings for the year across a moonlit river (between card & curtain).
+   ===================================================================== */
+
+.scene--river{
+  overflow:hidden;
+  --river-boat-w:clamp(92px, 24vw, 134px);
+}
+
+/* ---- sky, horizon & moonlit river ---- */
+.scene--river .river-stage{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.scene--river .river-sky{
+  position:absolute;left:0;right:0;top:0;height:30%;
+  background:radial-gradient(90% 100% at 50% 0%, rgba(var(--rgb-moon),.14), transparent 72%);
+}
+.scene--river .river-star{
+  position:absolute;border-radius:50%;background:var(--c-wick);
+  opacity:var(--so, .5);
+  animation:river-twinkle var(--sd, 3.8s) var(--ease-inout) var(--sdel, 0s) infinite;
+}
+@keyframes river-twinkle{
+  0%,100%{opacity:var(--so, .5)}
+  50%{opacity:calc(var(--so, .5) * .3)}
+}
+
+.scene--river .river-water{
+  position:absolute;left:0;right:0;top:27%;bottom:0;
+  background:
+    radial-gradient(65% 24% at 50% 0%, rgba(var(--rgb-moon),.18), transparent 78%),
+    linear-gradient(180deg, rgba(16,22,46,.82), rgba(11,13,27,.95) 45%, #070812);
+  border-top:1px solid rgba(var(--rgb-moon),.18);
+}
+.scene--river .river-ripple{
+  position:absolute;left:50%;top:var(--ry, 20%);width:var(--rw, 46vw);height:2px;
+  translate:-50% 0;border-radius:var(--r-round);
+  background:linear-gradient(90deg, transparent, rgba(var(--rgb-moon),.16), rgba(var(--rgb-tungsten),.12), transparent);
+  animation:river-shimmer var(--rs, 4.5s) var(--ease-inout) var(--rdel, 0s) infinite;
+}
+@keyframes river-shimmer{
+  0%,100%{opacity:.35;transform:scaleX(.92)}
+  50%{opacity:.85;transform:scaleX(1.06)}
+}
+
+/* ---- floating paper-boat lanterns ---- */
+.scene--river .river-fleet{
+  position:absolute;left:0;right:0;
+  top:calc(var(--chrome-h) + env(safe-area-inset-top) + 12vh);
+  bottom:calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--sp-3));
+  pointer-events:none;
+}
+
+.scene--river .river-lane{
+  position:absolute;left:0;right:0;top:var(--lane-y, 50%);height:0;
+  pointer-events:none;
+}
+
+.scene--river .river-boat{
+  position:absolute;left:0;top:0;width:var(--river-boat-w);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:4px;border:0;border-radius:var(--r-focus);background:none;
+  cursor:pointer;pointer-events:auto;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  transform:translateY(-50%) scale(var(--lane-s, 1));
+  animation:var(--drift-anim, river-drift-r) var(--drift-dur, 18s) linear var(--drift-delay, 0s) infinite;
+  will-change:left;
+}
+.scene--river .river-boat:focus{outline:none}
+.scene--river .river-boat:focus-visible{outline:var(--focus-ring);outline-offset:4px}
+
+@keyframes river-drift-r{
+  0%{left:-38vw}
+  100%{left:112vw}
+}
+@keyframes river-drift-l{
+  0%{left:112vw}
+  100%{left:-38vw}
+}
+
+.scene--river .river-bob{
+  display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;
+  animation:river-bob calc(3200ms * var(--t-scale)) var(--ease-inout) var(--bob-delay, 0s) infinite;
+}
+@keyframes river-bob{
+  0%,100%{transform:translateY(0) rotate(-1.6deg)}
+  50%{transform:translateY(-5px) rotate(1.8deg)}
+}
+
+.scene--river .river-tag{
+  max-width:min(44vw, 178px);padding:4px 9px 5px;border-radius:10px;
+  background:rgba(var(--rgb-midnight),.82);
+  border:1px solid rgba(var(--rgb-tungsten),.34);
+  box-shadow:0 6px 14px rgba(0,0,0,.45);
+  color:var(--c-wick);text-align:center;text-wrap:balance;
+  font:700 clamp(11px, 2.7vw, 13.5px)/1.22 var(--font-hand);
+  font-variation-settings:var(--hand-axes);
+  transition:border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
+}
+.scene--river .river-boat.is-chosen .river-tag,
+.scene--river .river-boat:hover .river-tag{
+  border-color:var(--c-tungsten);
+  background:rgba(var(--rgb-midnight),.94);
+  transform:scale(1.05);
+}
+
+.scene--river .river-svg{
+  display:block;width:100%;height:auto;overflow:visible;
+}
+.scene--river .river-flame{
+  transform-box:fill-box;transform-origin:50% 90%;
+  animation:river-flame calc(850ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+@keyframes river-flame{
+  0%,100%{transform:scale(1, 1)}
+  45%{transform:scale(.92, 1.08)}
+  75%{transform:scale(1.06, .95)}
+}
+
+/* landscape phones */
+@media (orientation:landscape) and (max-height:500px){
+  .scene--river{--river-boat-w:clamp(76px, 16vw, 108px)}
+  .scene--river .river-fleet{
+    right:40%;top:calc(var(--chrome-h) + 10vh);
+    bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+}
+
+/* reduced motion: calm anchored paper boats arranged across the river */
+@media (prefers-reduced-motion:reduce){
+  .scene--river .river-star,
+  .scene--river .river-ripple,
+  .scene--river .river-boat,
+  .scene--river .river-bob,
+  .scene--river .river-flame{animation:none}
+  .scene--river .river-boat{left:var(--rest-x, 50%);translate:-50% 0}
+}

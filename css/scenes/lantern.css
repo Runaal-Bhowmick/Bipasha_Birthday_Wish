@@ -1,0 +1,165 @@
+/* =====================================================================
+   css/scenes/lantern.css · scene 4 `lantern`: write a wish, send a glowing
+   lantern up into the night sky (comes right before scene 5 `cake`).
+   ===================================================================== */
+
+.scene--lantern{
+  --lantern-w:min(52vw, 33vh, 215px);
+}
+@supports (height:1dvh){
+  .scene--lantern{--lantern-w:min(52vw, 33dvh, 215px)}
+}
+@media (min-width:760px){
+  .scene--lantern{--lantern-w:clamp(175px, min(20vw, 32dvh), 230px)}
+}
+
+/* ---- starry night sky ---- */
+.scene--lantern .lantern-sky{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(110% 70% at 50% 0%, rgba(var(--rgb-moon),.12), transparent 65%);
+}
+.scene--lantern .lantern-star{
+  position:absolute;border-radius:50%;background:var(--c-wick);
+  opacity:var(--so, .55);
+  animation:lantern-twinkle var(--sd, 3.6s) var(--ease-inout) var(--sdel, 0s) infinite;
+}
+@keyframes lantern-twinkle{
+  0%,100%{opacity:var(--so, .55);transform:scale(1)}
+  50%{opacity:calc(var(--so, .55) * .35);transform:scale(.75)}
+}
+
+/* glowing speck left high in the sky once the lantern rises */
+.scene--lantern .lantern-beacon{
+  position:absolute;left:50%;top:18%;width:12px;height:12px;
+  translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(circle, var(--c-wick) 0 28%, var(--c-tungsten) 55%, transparent 100%);
+  box-shadow:0 0 18px 4px rgba(var(--rgb-tungsten),.55);
+  opacity:0;transform:scale(.4);
+  transition:opacity calc(1200ms * var(--t-scale)) var(--ease-out),
+    transform calc(1200ms * var(--t-scale)) var(--ease-out);
+}
+.scene--lantern .lantern-beacon.is-on{
+  opacity:1;transform:scale(1);
+  animation:lantern-beacon-glow calc(2600ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+@keyframes lantern-beacon-glow{
+  0%,100%{opacity:.95;transform:scale(1)}
+  50%{opacity:.62;transform:scale(.82)}
+}
+
+/* ---- lantern stage ---- */
+.scene--lantern .lantern-stage{
+  position:absolute;left:0;right:0;
+  top:calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-2));
+  bottom:calc(var(--dock-h) + var(--sp-4) + env(safe-area-inset-bottom));
+  display:grid;place-items:center;pointer-events:none;
+}
+
+.scene--lantern .lantern-craft{
+  position:relative;width:var(--lantern-w);aspect-ratio:180 / 230;
+  transform-origin:50% 70%;
+}
+.scene--lantern .lantern-craft:not(.is-rising):not(.is-gone){
+  animation:lantern-hover calc(3600ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+@keyframes lantern-hover{
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-8px) rotate(1.2deg)}
+}
+
+.scene--lantern .lantern-craft.is-rising{
+  animation:lantern-rise calc(3600ms * var(--t-scale)) var(--ease-inout) forwards;
+}
+.scene--lantern .lantern-craft.is-gone{
+  opacity:0;pointer-events:none;
+}
+@keyframes lantern-rise{
+  0%{transform:translate(0, 0) scale(1) rotate(0deg);opacity:1}
+  24%{transform:translate(10px, -18vh) scale(.86) rotate(2deg);opacity:1}
+  54%{transform:translate(-14px, -44vh) scale(.56) rotate(-2.4deg);opacity:.95}
+  82%{transform:translate(8px, -74vh) scale(.26) rotate(1.4deg);opacity:.65}
+  100%{transform:translate(0, -94vh) scale(.12) rotate(0deg);opacity:0}
+}
+
+.scene--lantern .lantern-halo{
+  position:absolute;left:-32%;right:-32%;top:-18%;bottom:-22%;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(var(--rgb-tungsten),.34), rgba(var(--rgb-tungsten),.12) 48%, transparent 78%);
+  transition:transform calc(600ms * var(--t-scale)) var(--ease-out),
+    opacity calc(600ms * var(--t-scale)) var(--ease-out);
+}
+.scene--lantern .lantern-craft.is-lit .lantern-halo{
+  transform:scale(1.22);opacity:1;
+}
+
+.scene--lantern .lantern-svg{
+  position:relative;display:block;width:100%;height:100%;overflow:visible;
+}
+.scene--lantern .lantern-flame{
+  transform-box:fill-box;transform-origin:50% 90%;
+  animation:lantern-flicker calc(900ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+@keyframes lantern-flicker{
+  0%,100%{transform:scale(1, 1) rotate(0deg)}
+  30%{transform:scale(.93, 1.07) rotate(-2deg)}
+  65%{transform:scale(1.06, .95) rotate(1.8deg)}
+}
+
+/* handwritten wish text rendered directly on the glowing lantern body */
+.scene--lantern .lantern-wish{
+  position:absolute;left:18%;right:18%;top:20%;bottom:30%;
+  display:flex;align-items:center;justify-content:center;
+  padding:4px;text-align:center;overflow:hidden;
+  color:var(--c-ink);opacity:.86;
+  font:700 clamp(12px, 3vw, 17px)/1.2 var(--font-hand);
+  font-variation-settings:var(--hand-axes);
+  text-wrap:balance;overflow-wrap:anywhere;pointer-events:none;
+}
+
+/* ---- dock input & buttons ---- */
+.scene-ui--lantern .lantern-form{
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);width:100%;
+}
+.scene-ui--lantern .lantern-input{
+  width:min(84vw, 340px);min-height:46px;padding:.55em .95em;
+  border:2px solid rgba(var(--rgb-tungsten),.45);border-radius:var(--r-card);
+  background:linear-gradient(rgba(255,255,255,.32), rgba(255,255,255,0) 40%), var(--c-wick);
+  box-shadow:var(--sh-card);color:var(--c-ink);text-align:center;
+  font:700 var(--step-0)/1.3 var(--font-hand);font-variation-settings:var(--hand-axes);
+  transform:rotate(-.6deg);
+  transition:border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.scene-ui--lantern .lantern-input::placeholder{
+  color:rgba(27,23,32,.48);font-weight:700;
+}
+.scene-ui--lantern .lantern-input:focus{
+  outline:none;border-color:var(--c-tungsten);
+  box-shadow:0 0 0 3px rgba(var(--rgb-tungsten),.35), var(--sh-card);
+}
+.scene-ui--lantern .lantern-input.is-nudge{
+  animation:lantern-nudge calc(320ms * var(--t-scale)) ease-in-out 1;
+}
+@keyframes lantern-nudge{
+  0%,100%{transform:rotate(-.6deg) translateX(0)}
+  25%{transform:rotate(-.6deg) translateX(-6px)}
+  75%{transform:rotate(-.6deg) translateX(6px)}
+}
+
+/* landscape phones: stage left 60 %, dock right 40 % */
+@media (orientation:landscape) and (max-height:500px){
+  .scene--lantern .lantern-stage{
+    right:40%;bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+  .scene--lantern{--lantern-w:min(32vw, 52dvh, 175px)}
+  .scene-ui--lantern .lantern-input{width:100%}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scene--lantern .lantern-star,
+  .scene--lantern .lantern-beacon.is-on,
+  .scene--lantern .lantern-craft:not(.is-rising):not(.is-gone),
+  .scene--lantern .lantern-flame,
+  .scene--lantern .lantern-input.is-nudge{animation:none}
+  .scene--lantern .lantern-craft.is-rising{
+    animation:none;opacity:0;transition:opacity calc(250ms * var(--t-scale)) linear;
+  }
+}

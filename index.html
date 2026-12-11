@@ -22,14 +22,69 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/scenes/dark.css">
 <link rel="stylesheet" href="css/scenes/record.css">
+<link rel="stylesheet" href="css/scenes/calendar.css">
 <link rel="stylesheet" href="css/scenes/projector.css">
+<link rel="stylesheet" href="css/scenes/lantern.css">
 <link rel="stylesheet" href="css/scenes/cake.css">
+<link rel="stylesheet" href="css/scenes/mascot.css">
 <link rel="stylesheet" href="css/scenes/peak.css">
 <link rel="stylesheet" href="css/scenes/card.css">
+<link rel="stylesheet" href="css/scenes/river.css">
 <link rel="stylesheet" href="css/scenes/curtain.css">
+<link rel="stylesheet" href="css/scenes/fog.css">
+<link rel="stylesheet" href="css/scenes/sleigh.css">
 <link rel="stylesheet" href="css/scenes/gift.css">
+<style id="site-loader-style">
+.site-loader{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(64% 48% at 50% 46%,rgba(255,178,91,.13),rgba(11,13,27,0) 70%),#0B0D1B;
+  color:#FFF1D6;opacity:1;transition:opacity 520ms cubic-bezier(.22,.8,.24,1),transform 520ms cubic-bezier(.22,.8,.24,1)}
+.site-loader.is-leaving{opacity:0;transform:scale(1.02);pointer-events:none}
+.site-loader__inner{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.site-loader__emblem{position:relative;width:104px;height:104px;display:grid;place-items:center}
+.site-loader__ring{position:absolute;inset:0;width:100%;height:100%;animation:loader-spin 8.5s linear infinite}
+.site-loader__ring--inner{inset:13px;width:calc(100% - 26px);height:calc(100% - 26px);animation:loader-spin-rev 6s linear infinite}
+.site-loader__flame{position:relative;width:36px;height:48px;transform-origin:50% 82%;animation:loader-flame 2.1s ease-in-out infinite;
+  filter:drop-shadow(0 0 16px rgba(255,178,91,.58))}
+.site-loader__label{margin:0;font:400 13px/1.4 "Courier Prime",ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.14em;text-transform:uppercase;color:#9DA1BC}
+.site-loader__dots{display:inline-flex;gap:7px;margin-top:-6px}
+.site-loader__dots i{width:6px;height:6px;border-radius:50%;background:#FFB25B;opacity:.28;
+  animation:loader-dot 1.35s ease-in-out infinite}
+.site-loader__dots i:nth-child(2){animation-delay:.22s}
+.site-loader__dots i:nth-child(3){animation-delay:.44s}
+@keyframes loader-spin{to{transform:rotate(1turn)}}
+@keyframes loader-spin-rev{to{transform:rotate(-1turn)}}
+@keyframes loader-flame{0%,100%{transform:scale(1) rotate(-1.5deg);opacity:.92}50%{transform:scale(1.08,1.12) rotate(1.5deg);opacity:1}}
+@keyframes loader-dot{0%,80%,100%{transform:scale(.85);opacity:.26}40%{transform:scale(1.25);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .site-loader__ring,.site-loader__ring--inner,.site-loader__flame,.site-loader__dots i{animation:none}
+  .site-loader__dots i{opacity:.75}
+  .site-loader{transition-duration:180ms}
+}
+</style>
 </head>
 <body data-scene="dark" data-phase="ready">
+<div class="site-loader" id="site-loader" role="status" aria-live="polite" aria-label="Loading">
+  <div class="site-loader__inner">
+    <div class="site-loader__emblem" aria-hidden="true">
+      <svg class="site-loader__ring" viewBox="0 0 104 104" fill="none">
+        <circle cx="52" cy="52" r="47" stroke="rgba(255,241,214,0.16)" stroke-width="1.2"/>
+        <circle cx="52" cy="52" r="47" stroke="#FFB25B" stroke-width="2" stroke-linecap="round" stroke-dasharray="48 248"/>
+        <circle cx="52" cy="5" r="2.6" fill="#FFF1D6"/>
+      </svg>
+      <svg class="site-loader__ring site-loader__ring--inner" viewBox="0 0 78 78" fill="none">
+        <circle cx="39" cy="39" r="35" stroke="#E8577B" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="24 196" opacity="0.82"/>
+      </svg>
+      <svg class="site-loader__flame" viewBox="0 0 36 48" fill="none">
+        <path d="M18 3C23 12 30 19 30 28C30 35.5 24.6 41 18 41C11.4 41 6 35.5 6 28C6 19 13 12 18 3Z" fill="#FFB25B"/>
+        <path d="M18 14C20.8 19.5 24 23.5 24 28.5C24 32.6 21.3 36 18 36C14.7 36 12 32.6 12 28.5C12 23.5 15.2 19.5 18 14Z" fill="#FFF1D6"/>
+        <rect x="16.8" y="40" width="2.4" height="5" rx="1.2" fill="#D9B480"/>
+      </svg>
+    </div>
+    <p class="site-loader__label">Preparing your surprise…</p>
+    <div class="site-loader__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</div>
 <div class="room" aria-hidden="true">
   <i class="room__base"></i>
   <i class="room__moon"><span class="pane-set"><i></i><i></i><i></i><i></i></span></i>
@@ -46,22 +101,32 @@
   </div>
   <section class="scene scene--dark" data-root="dark" hidden></section>
   <section class="scene scene--record" data-root="record" hidden></section>
+  <section class="scene scene--calendar" data-root="calendar" hidden></section>
   <section class="scene scene--projector" data-root="projector" hidden></section>
+  <section class="scene scene--lantern" data-root="lantern" hidden></section>
   <section class="scene scene--cake" data-root="cake" hidden></section>
   <section class="scene scene--peak" data-root="peak" hidden></section>
   <section class="scene scene--card" data-root="card" hidden></section>
+  <section class="scene scene--river" data-root="river" hidden></section>
   <section class="scene scene--curtain" data-root="curtain" hidden></section>
+  <section class="scene scene--fog" data-root="fog" hidden></section>
+  <section class="scene scene--sleigh" data-root="sleigh" hidden></section>
   <section class="scene scene--gift" data-root="gift" hidden></section>
 </main>
 <canvas class="fx" aria-hidden="true"></canvas>
 <div class="ui-layer">
   <div class="scene-ui scene-ui--dark" data-ui="dark" hidden><div class="dock"></div></div>
   <div class="scene-ui scene-ui--record" data-ui="record" hidden><div class="dock"></div></div>
+  <div class="scene-ui scene-ui--calendar" data-ui="calendar" hidden><div class="dock"></div></div>
   <div class="scene-ui scene-ui--projector" data-ui="projector" hidden><div class="dock"></div></div>
+  <div class="scene-ui scene-ui--lantern" data-ui="lantern" hidden><div class="dock"></div></div>
   <div class="scene-ui scene-ui--cake" data-ui="cake" hidden><div class="dock"></div></div>
   <div class="scene-ui scene-ui--peak" data-ui="peak" hidden><div class="dock"></div></div>
   <div class="scene-ui scene-ui--card" data-ui="card" hidden><div class="dock"></div></div>
+  <div class="scene-ui scene-ui--river" data-ui="river" hidden><div class="dock"></div></div>
   <div class="scene-ui scene-ui--curtain" data-ui="curtain" hidden><div class="dock"></div></div>
+  <div class="scene-ui scene-ui--fog" data-ui="fog" hidden><div class="dock"></div></div>
+  <div class="scene-ui scene-ui--sleigh" data-ui="sleigh" hidden><div class="dock"></div></div>
   <div class="scene-ui scene-ui--gift" data-ui="gift" hidden><div class="dock"></div></div>
 </div>
 <header class="chrome is-off">
@@ -94,12 +159,18 @@
 <script src="js/scenes/marquee.js"></script>
 <script src="js/scenes/dark.js"></script>
 <script src="js/scenes/record.js"></script>
+<script src="js/scenes/calendar.js"></script>
 <script src="js/scenes/projector.js"></script>
+<script src="js/scenes/lantern.js"></script>
 <script src="js/scenes/cake.js"></script>
+<script src="js/scenes/mascot.js"></script>
 <script src="js/scenes/peak.js"></script>
 <script src="js/scenes/card.js"></script>
 <script src="js/scenes/letter.js"></script>
+<script src="js/scenes/river.js"></script>
 <script src="js/scenes/curtain.js"></script>
+<script src="js/scenes/fog.js"></script>
+<script src="js/scenes/sleigh.js"></script>
 <script src="js/scenes/gift.js"></script>
 <script src="js/core/boot.js"></script>
 </body>

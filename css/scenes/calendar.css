@@ -1,0 +1,485 @@
+/* ==========================================================================
+   calendar — 2026 flip calendar racing from January to December 28
+   ========================================================================== */
+
+.scene--calendar {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--chrome-h) + var(--sp-4)) var(--gutter) calc(var(--dock-h) + var(--sp-5));
+  background: radial-gradient(
+    ellipse 76% 64% at 50% 44%,
+    rgba(var(--rgb-moon), 0.14),
+    rgba(var(--rgb-midnight), 0) 70%
+  );
+  transition: background calc(900ms * var(--t-scale)) var(--ease-inout);
+}
+
+.scene--calendar[data-frost="1"] {
+  background: radial-gradient(
+    ellipse 82% 72% at 50% 44%,
+    rgba(196, 224, 255, 0.14),
+    rgba(var(--rgb-midnight), 0) 74%
+  );
+}
+
+.cal-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  width: min(100%, 400px);
+  max-height: 100%;
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+}
+
+.cal-intro {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  font-size: clamp(1rem, 3.2vw, 1.18rem);
+  color: var(--c-wick);
+  text-align: center;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity calc(520ms * var(--t-scale)) var(--ease-out),
+    transform calc(520ms * var(--t-scale)) var(--ease-out);
+}
+.cal-intro.is-on {
+  opacity: 0.94;
+  transform: translateY(0);
+}
+
+/* ---------- Desk / wall flip-calendar frame ---------- */
+.cal-board {
+  position: relative;
+  width: min(100%, 348px);
+  padding-top: 14px;
+  perspective: 960px;
+}
+
+/* Spiral binding coils across top */
+.cal-rings {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: space-evenly;
+  padding: 0 24px;
+  margin-bottom: -11px;
+  pointer-events: none;
+}
+
+.cal-ring {
+  width: 11px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2.5px solid var(--c-brass);
+  border-bottom-color: rgba(154, 118, 72, 0.92);
+  background: linear-gradient(180deg, rgba(255, 241, 214, 0.25), rgba(11, 13, 27, 0.22));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* Paper stack depth behind active page */
+.cal-stack {
+  position: relative;
+  border-radius: 14px;
+  background: #e5d6b8;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.62),
+    0 8px 0 -2px #ddd0b3,
+    0 14px 0 -4px #cfc1a3,
+    0 15px 24px rgba(0, 0, 0, 0.45);
+}
+
+.cal-header-bar {
+  height: 16px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, #982b47 0%, #7d213a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.cal-pages {
+  position: relative;
+  overflow: visible;
+  border-radius: 0 0 14px 14px;
+  background: var(--c-wick);
+}
+
+/* ---------- Individual calendar page ---------- */
+.cal-page {
+  position: relative;
+  padding: 14px 16px 15px;
+  border-radius: 0 0 14px 14px;
+  background:
+    radial-gradient(circle at 84% 16%, rgba(255, 255, 255, 0.48), transparent 56%),
+    linear-gradient(180deg, #fff7e6 0%, #f7ebd2 100%);
+  color: var(--c-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -10px 18px rgba(27, 23, 32, 0.05);
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
+  user-select: none;
+}
+
+.cal-page--peel {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow:
+    0 16px 28px rgba(0, 0, 0, 0.34),
+    inset 0 -16px 24px rgba(27, 23, 32, 0.14);
+  animation: cal-page-peel var(--peel-ms, 320ms) var(--ease-in) forwards;
+}
+
+@keyframes cal-page-peel {
+  0% {
+    transform: rotateX(0deg) skewX(0deg) translateY(0);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  42% {
+    transform: rotateX(48deg) skewX(-2.5deg) translateY(-6px);
+    opacity: 0.96;
+    filter: brightness(0.95);
+  }
+  100% {
+    transform: rotateX(116deg) skewX(-5deg) translateY(-14px);
+    opacity: 0;
+    filter: brightness(0.76);
+  }
+}
+
+.cal-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid rgba(27, 23, 32, 0.12);
+}
+
+.cal-month {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(1.38rem, 4.4vw, 1.72rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #8f2642;
+}
+
+.cal-year {
+  font-family: var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(27, 23, 32, 0.54);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 8px;
+  margin-bottom: 4px;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(27, 23, 32, 0.56);
+}
+
+.cal-weekdays span[data-day="1"] {
+  transition: color calc(300ms * var(--t-scale)) var(--ease-out);
+}
+.scene--calendar[data-december="1"] .cal-weekdays span[data-day="1"] {
+  color: #b42848;
+}
+
+.cal-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cal-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 31px;
+  font-family: var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: rgba(27, 23, 32, 0.88);
+  border-radius: 7px;
+}
+
+.cal-day--blank {
+  pointer-events: none;
+}
+
+.cal-day--sun {
+  color: rgba(154, 42, 68, 0.78);
+}
+
+.cal-day--target {
+  z-index: 2;
+  font-weight: 700;
+  color: var(--c-ink);
+}
+
+.cal-day--target.is-circled {
+  color: #8f1d38;
+}
+
+.cal-day-num {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Red hand-drawn marker circle + doodles on Dec 28 ---------- */
+.cal-mark-svg {
+  position: absolute;
+  inset: -7px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 14px);
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cal-mark-path {
+  fill: none;
+  stroke: #d92d4b;
+  stroke-width: 3.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  opacity: 0;
+}
+
+.cal-mark-svg.is-drawn .cal-mark-path {
+  opacity: 1;
+  animation: cal-scribble calc(680ms * var(--t-scale)) cubic-bezier(0.24, 0.84, 0.34, 1) forwards;
+}
+
+.cal-mark-svg.is-pulsing {
+  animation: cal-circle-pulse calc(1650ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+
+@keyframes cal-scribble {
+  0% {
+    stroke-dashoffset: 160;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cal-circle-pulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 rgba(217, 45, 75, 0));
+  }
+  50% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 7px rgba(232, 87, 123, 0.6));
+  }
+}
+
+.cal-doodles {
+  position: absolute;
+  inset: -26px -34px -22px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.75);
+  transition:
+    opacity calc(420ms * var(--t-scale)) var(--ease-spring),
+    transform calc(420ms * var(--t-scale)) var(--ease-spring);
+}
+
+.cal-doodles.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.cal-doodle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 3px rgba(27, 23, 32, 0.16));
+}
+
+.cal-doodle--hat {
+  top: -6px;
+  left: 16px;
+  transform: rotate(-16deg);
+}
+
+.cal-doodle--cake {
+  right: 8px;
+  bottom: -2px;
+  width: 26px;
+  height: 26px;
+  transform: rotate(8deg);
+}
+
+.cal-doodle--star1 {
+  top: 2px;
+  right: 12px;
+  width: 17px;
+  height: 17px;
+  transform: rotate(12deg);
+}
+
+.cal-doodle--star2 {
+  bottom: 4px;
+  left: 8px;
+  width: 16px;
+  height: 16px;
+  transform: rotate(-12deg);
+}
+
+/* ---------- December frost & snow around the edges ---------- */
+.cal-frost {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 0 0 14px 14px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity calc(1100ms * var(--t-scale)) var(--ease-inout);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(214, 236, 255, 0.72), transparent 34%),
+    radial-gradient(circle at 100% 0%, rgba(214, 236, 255, 0.72), transparent 34%),
+    radial-gradient(circle at 0% 100%, rgba(214, 236, 255, 0.68), transparent 36%),
+    radial-gradient(circle at 100% 100%, rgba(214, 236, 255, 0.68), transparent 36%),
+    inset 0 0 18px rgba(176, 214, 255, 0.45);
+}
+
+.cal-frost.is-on {
+  opacity: 1;
+}
+
+.cal-flake {
+  position: absolute;
+  color: rgba(118, 165, 224, 0.68);
+  font-size: 0.95rem;
+  line-height: 1;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+.cal-flake--1 { top: 8px; left: 10px; }
+.cal-flake--2 { top: 10px; right: 12px; font-size: 0.85rem; }
+.cal-flake--3 { bottom: 30px; left: 9px; font-size: 0.85rem; }
+.cal-flake--4 { bottom: 14px; right: 12px; }
+
+/* ---------- Monthly caption strip on bottom of calendar page ---------- */
+.cal-month-note {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(27, 23, 32, 0.16);
+  min-height: 1.55em;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(27, 23, 32, 0.76);
+}
+
+/* ---------- Below-calendar messages ---------- */
+.cal-messages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 58px;
+  text-align: center;
+}
+
+.cal-monday {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  font-size: clamp(0.92rem, 2.9vw, 1.04rem);
+  color: var(--c-smoke);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity calc(440ms * var(--t-scale)) var(--ease-out),
+    transform calc(440ms * var(--t-scale)) var(--ease-out);
+}
+
+.cal-monday.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cal-birthday {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(1.35rem, 4.4vw, 1.72rem);
+  font-weight: 700;
+  color: var(--c-wick);
+  text-shadow: 0 0 22px rgba(var(--rgb-tungsten), 0.38);
+  opacity: 0;
+  transform: scale(0.9) translateY(6px);
+  transition:
+    opacity calc(520ms * var(--t-scale)) var(--ease-spring),
+    transform calc(520ms * var(--t-scale)) var(--ease-spring);
+}
+
+.cal-birthday.is-on {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@media (max-height: 660px), (orientation: landscape) and (max-height: 500px) {
+  .cal-stage {
+    gap: var(--sp-2);
+    width: min(100%, 336px);
+  }
+  .cal-board {
+    width: min(100%, 304px);
+    padding-top: 8px;
+  }
+  .cal-page {
+    padding: 10px 12px 11px;
+  }
+  .cal-day {
+    height: 24px;
+    font-size: 0.84rem;
+  }
+  .cal-month {
+    font-size: 1.25rem;
+  }
+  .cal-month-note {
+    margin-top: 6px;
+    padding-top: 5px;
+    font-size: 0.8rem;
+  }
+  .cal-messages {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-page--peel {
+    animation-duration: 1ms;
+  }
+  .cal-mark-svg.is-drawn .cal-mark-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .cal-mark-svg.is-pulsing {
+    animation: none;
+  }
+}

@@ -392,13 +392,17 @@
     BDAY.sfx.play('clunk');
     U().vibrate([30, 40, 70]);
     geometry();
-    BDAY.room.cue('sign', { ms: reducedNow() ? 200 : 2 * r.B * 1000 });
     if (!r.sung) BDAY.audio.start(0);
     C.phase('writing');
     want = { kind: 'lit' };
     look('write');
     if (reducedNow() || !m || !m.letters || !m.letters.length) goLit(r);
     else paint(function (s) { s.writeFrame(0, 2 * r.B); });
+  }
+  function revealCake(r) {
+    if (run !== r) return;
+    if (shotEl) shotEl.classList.remove('peak-dark');
+    BDAY.room.cue('sign', { ms: reducedNow() ? 200 : Math.round(2.4 * r.B * 1000) });
   }
   function goLit(r) {
     if (run !== r || r.lit) return;
@@ -410,6 +414,7 @@
     if (pending) { rebuild(); return; }   // a resize waited for lit: new size, then straight to settled
     paintWant();
     landTitle(true);
+    r.timers.push(C.after(reducedNow() ? 150 : 450, function () { revealCake(r); }));
   }
   function goConfetti(r) {
     if (run !== r || r.conf) return;
@@ -448,6 +453,7 @@
     r.step = -1;
     if (!r.chase) { want = { kind: 'lit' }; paintWant(); }
     landTitle(false);
+    revealCake(r);
     geometry();
     settle(r);
   }
@@ -622,6 +628,7 @@
     ctx.dock.appendChild(made);
     ctx.dock.appendChild(fwd);
     ctx.action('open-card', function () { ctx.next(); });
+    ctx.action('open-river', function () { ctx.next(); });
     ctx.action('lights-off', function () { ctx.next(); });
     ctx.action('encore', encore);
     stateFor(null, null, beat(), null);
@@ -661,6 +668,7 @@
     if (el && !el.paused) BDAY.audio.hush(0);
     BDAY.room.cue('black', { ms: 0 });
     BDAY.ui.chrome.mode('off');
+    if (shotEl) shotEl.classList.add('peak-dark');
     if (shotEl.classList.contains('is-pushed')) BDAY.director.shotState('table', 'normal', { ms: 0 });
     if (!built || pending) build();
     show('blank');
@@ -680,6 +688,7 @@
   function exit() {
     run = null;
     stopAnim();
+    if (shotEl) shotEl.classList.remove('peak-dark');
     if (conf) { conf.stop(400); conf = null; }
     if (sprinkled) { BDAY.fx.sprinkle({ count: 0 }); sprinkled = false; }
     BDAY.fx.light(null);
@@ -691,6 +700,7 @@
     run = null;
     stopAnim();
     resetUi();
+    if (shotEl) shotEl.classList.remove('peak-dark');
     if (conf) { conf.stop(0); conf = null; }
     sprinkled = false;
     reached = false;

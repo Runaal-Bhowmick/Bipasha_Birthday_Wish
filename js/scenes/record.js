@@ -145,7 +145,10 @@
       ctx.dock.appendChild(R.note);
       ctx.dock.appendChild(R.tape);
       var go = function () { ctx.next(); };
+      ctx.action('open-calendar', go);
+      ctx.action('open-fog', go);
       ctx.action('projector-on', go);
+      ctx.action('open-lantern', go);
       ctx.action('bring-cake', go);
     },
     enter: function (ctx) {

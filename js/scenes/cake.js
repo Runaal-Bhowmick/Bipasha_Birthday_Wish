@@ -10,7 +10,7 @@
      box is 248 × 248 units centred on it (the plate overhangs the slot by 12 % on each side) ---- */
   var VB = '-124 0 248 248', UW = 200, UH = 248, TOP_Y = 90, TOP_RX = 100, TOP_RY = 15;
   var PLAIN_H = 56, WICK = 5.5, FLAME_W = 14, FLAME_H = 27, MFLAME_W = 9, MFLAME_H = 17;
-  var LIFT = 28, CATCH = 18;                     // the carried flame sits 28 px above the finger; wicks within 18 px catch
+  var LIFT = 28, CATCH = 24;                     // the carried flame sits 28 px above the finger; wicks within 24 px catch
   var STAND_RX = 48, FOOT_Y = 234;               // the stand's foot, where the matchbox stands beside it
   var WICK_FRESH = '#EFE3CF', WICK_BURNT = '#1D1416', HEAD = '#B8333F', HEAD_BURNT = '#2B1D1A';
   var FLAME_D = 'M10 .5C12.2 8.6 18.6 16.4 18.6 26.6 18.6 34.2 14.8 39.5 10 39.5S1.4 34.2 1.4 26.6C1.4 16.4 7.8 8.6 10 .5Z';
@@ -111,6 +111,11 @@
     '<path d="M10 49h62" stroke="#4A2A22" stroke-width=".9" stroke-dasharray="1.4 1.8"/>' +
     '<path d="M31 32H58L55 40H28Z" fill="#FFF1D6"/>' +
     '<path d="M43 32.9c2.2 2.3 2.7 4.3.7 6.3-2-.5-3.1-2.1-.7-6.3Z" fill="#E8577B"/></g></svg>';
+  var MATCH_ARROW = '<svg viewBox="0 0 72 56" aria-hidden="true" focusable="false">' +
+    '<path d="M12 10 C22 4 36 8 34 19 C32 28 19 27 21 19 C23 11 41 12 49 25 C53 32 52 41 49 48" ' +
+      'fill="none" stroke="#FFB25B" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 3.5"/>' +
+    '<path d="M41 42 L49 50 L56 41" fill="none" stroke="#FFF1D6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '</svg>';
 
   /* ---- candles: plain twisted candles in a gentle arc, or one number candle per digit ---- */
   function spacing(n, digit) {
@@ -434,7 +439,7 @@
     focusEl(nx >= 0 ? cands[nx].btn : !R.all.hidden ? R.all : C.ui);
   }
 
-  /* ---- strike: the tape, a tap on the matchbox or a 60 px swipe along its striker ---- */
+  /* ---- strike: hold and rub the matchstick along the matchbox striker (keyboard: Enter/Space on box) ---- */
   function strike() {
     if (struck || gone || C.phase() !== 'unlit') return;
     struck = true;
@@ -442,18 +447,19 @@
     BDAY.sfx.play('strike');
     U.vibrate(15);
     R.mb.classList.add('is-spent');
+    R.mb.setAttribute('tabindex', '-1');
+    R.mb.setAttribute('aria-hidden', 'true');
     flare();
     matchLight(true);
     if (reduced()) { matchSet(0, 0); tilt(20, 0); } else { matchGlide(0, 0, 260); tilt(20, 260); }
-    if (!R.line.hidden) BDAY.ui.hide(R.line, { fade: 200 });
     C.phase('match');
     R.carry.hidden = false;
     cands.forEach(function (c) { c.btn.hidden = c.lit || c.pending; });
+    line(R.line, 'cake.lightGuide');
     counter();
     setState();
-    BDAY.ui.show(R.all, { focus: true });
     BDAY.ui.hide(R.strike);
-    idle(R.all, 'cake.lightHint');
+    idle(R.carry, 'cake.lightHint');
   }
 
   /* ---- lighting: taps and light-all queue wicks; the match glides to each (220 ms) and it catches ---- */
@@ -536,6 +542,7 @@
     endCarry();
     R.carry.hidden = true;
     used();
+    if (!R.line.hidden) BDAY.ui.hide(R.line, { fade: 200 });
     R.all.removeAttribute('aria-disabled');
     BDAY.ui.hide(R.all);
     BDAY.ui.hide(R.counter, { fade: 300 });
@@ -561,16 +568,12 @@
     BDAY.ui.chrome.mode('dim');
     if (fromEntry) BDAY.audio.hush(0); else BDAY.audio.hush(3000, { cut: 'start' });
     wishLine(false);
-    offerMic = BDAY.mic.available();
+    offerMic = false;
     R.holdSlot.hidden = false;
-    R.micSlot.hidden = !offerMic;
+    R.micSlot.hidden = true;
     C.after(2500, function () {
       if (gone) return;
       BDAY.ui.show(R.hold, { focus: true });
-      if (offerMic && BDAY.mic.available()) {
-        BDAY.ui.show(R.mic);
-        if (BDAY.ui.text(R.micNote, 'cake.micNote')) BDAY.ui.show(R.micNote);
-      }
     });
   }
   function longer() {
@@ -693,13 +696,8 @@
   }
   function carryUp(e) {
     if (e.pointerId !== carry.id) return;
-    var tap = !carry.moved && e.type === 'pointerup' && carry.onCake;
     endCarry();
     if (done || gone || !C.isCurrent()) return;
-    if (tap) {
-      var nx = nextUnlit(-1);
-      if (nx >= 0) BDAY.ui.trigger('light-candle', { index: nx });   // a tap on the cake: the next candle, left to right
-    }
     if (cur < 0 && !queue.length && !done) matchGlide(0, 0, reduced() ? 0 : 300);
   }
   function endCarry() {
@@ -720,9 +718,12 @@
     R.glow = U.el('i', { class: 'cake-glow', 'aria-hidden': 'true' });
     R.flames = U.el('div', { class: 'cake-flames', 'aria-hidden': 'true' });
     R.buttons = U.el('div', { class: 'cake-hits' });
-    R.mb = U.el('div', { class: 'cake-matchbox', 'aria-hidden': 'true' });
+    R.mb = U.el('div', { class: 'cake-matchbox', role: 'button', tabindex: '0', 'aria-label': BDAY.t('cake.strike') || 'Strike a match' });
     R.mb.innerHTML = MATCHBOX;
     R.mbArt = R.mb.firstChild;
+    R.mbArrow = U.el('span', { class: 'cake-match-arrow', 'aria-hidden': 'true' });
+    R.mbArrow.innerHTML = MATCH_ARROW;
+    R.mb.appendChild(R.mbArrow);
     R.head = S('ellipse', { cx: '0', cy: '1.2', rx: '2.9', ry: '3.9', fill: HEAD });
     R.tilt = U.el('span', { class: 'cake-match__tilt' }, S('svg', { class: 'cake-match__stick', viewBox: '-6 -6 12 62', 'aria-hidden': 'true', focusable: 'false' },
       S('rect', { x: '-1.5', y: '2', width: '3', height: '50', rx: '1', fill: '#E2C29A' }),
@@ -747,6 +748,8 @@
     [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot, R.micSlot].forEach(function (n) { ctx.dock.appendChild(n); });
 
     holder = BDAY.ui.hold(R.hold, {
+      ms: 1200,
+      requireHold: true,
       onProgress: function (k) {
         kHold = k;
         if (!C.isCurrent()) return;
@@ -765,26 +768,35 @@
     ctx.action('strike-match', strike);
     ctx.action('light-candle', function (el) { request(+el.getAttribute('data-index')); });
     ctx.action('light-all', lightAll);
-    ctx.action('blow', function () { if (!gone) holder.complete(); });
+    ctx.action('blow', function (el, e) { if (!gone && (!e || !e.isTrusted)) holder.complete(); });
     ctx.action('use-mic', useMic);
 
-    /* the matchbox: a tap strikes; dragging slides the match along the box, 60 px across strikes */
+    /* the matchbox: hold the matchstick and rub it across the striker (>= 42 px); tapping reminds to rub */
+    var rub = 0, lastDx = 0;
     BDAY.ui.drag(R.mb, {
       onMove: function (dx) {
         if (struck || !C.isCurrent()) return;
         used();
         matchSet(G.lying.x - G.held.x + U.clamp(dx, -0.62 * G.artW, 0.25 * G.artW), G.lying.y - G.held.y);
+        rub += Math.abs(dx - lastDx);
+        lastDx = dx;
+        if (rub >= 42) { rub = 0; lastDx = 0; strike(); }
       },
-      onEnd: function (dx, dy) {
+      onEnd: function () {
+        rub = 0; lastDx = 0;
         if (struck || !C.isCurrent()) return;
-        if (Math.abs(dx) >= 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
-          BDAY.ui.trigger('strike-match');
-          if (!struck) BDAY.ui.trigger('strike-match');   // ui.drag swallows the first click after a drag, which can be this one
-        } else matchGlide(G.lying.x - G.held.x, G.lying.y - G.held.y, 200);
+        matchGlide(G.lying.x - G.held.x, G.lying.y - G.held.y, 200);
+        line(R.hint, 'cake.strikeHint');
       }
     });
-    ctx.listen(R.mb, 'pointerdown', function () { if (!struck) used(); });
-    ctx.listen(R.mb, 'click', function () { if (!struck && C.isCurrent()) BDAY.ui.trigger('strike-match'); });
+    ctx.listen(R.mb, 'pointerdown', function () { rub = 0; lastDx = 0; if (!struck) used(); });
+    ctx.listen(R.mb, 'click', function () { if (!struck && C.isCurrent()) line(R.hint, 'cake.strikeHint'); });
+    ctx.listen(R.mb, 'keydown', function (e) {
+      if (!struck && C.isCurrent() && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        strike();
+      }
+    });
     ctx.listen(R.carry, 'pointerdown', carryDown);
     ctx.listen(R.carry, 'pointermove', carryMove);
     ctx.listen(R.carry, 'pointerup', carryUp);
@@ -838,6 +850,8 @@
       R.carry.hidden = true;
       R.match.hidden = true;
       R.mb.classList.add('is-spent');
+      R.mb.setAttribute('tabindex', '-1');
+      R.mb.setAttribute('aria-hidden', 'true');
       setOwn(1, 0);
       setState();
       BDAY.room.cue('candle', { ms: 0 });
@@ -849,10 +863,11 @@
     BDAY.room.cue('warm');
     setOwn(nLit / Math.max(1, N), cueMs());
     setState();
-    ctx.at(600, function () {
+    R.mb.setAttribute('tabindex', '0');
+    R.mb.removeAttribute('aria-hidden');
+    ctx.at(400, function () {
       line(R.line, 'cake.enter');
-      BDAY.ui.show(R.strike, { focus: true });
-      idle(R.strike, 'cake.strikeHint');
+      idle(R.mb, 'cake.strikeHint');
     });
   }
   function exit() {
@@ -884,6 +899,8 @@
     R.flare.hidden = true;
     R.head.setAttribute('fill', HEAD);
     R.mb.classList.remove('is-spent');
+    R.mb.setAttribute('tabindex', '0');
+    R.mb.removeAttribute('aria-hidden');
     matchLying();
     [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot, R.hold, R.micSlot, R.mic, R.micLine, R.micNote].forEach(function (n) {
       stopAnims(n);

@@ -29,6 +29,17 @@
   .scene-ui--peak .peak-title{font-size:clamp(1.75rem, 10dvh, 3rem)}
 }
 
+/* reveal the cake & table after the big Happy Birthday sign glows first */
+.shot--table .shot-table__table{
+  transition:opacity calc(1000ms * var(--t-scale)) var(--ease-out);
+}
+.shot--table.peak-dark .shot-table__table{
+  opacity:0;
+}
+@media (prefers-reduced-motion:reduce){
+  .shot--table .shot-table__table{transition-duration:calc(200ms * var(--t-scale))}
+}
+
 @media (forced-colors:active){
   .shot-table__sign .sign:focus-visible::after{outline-color:Highlight}
 }

@@ -19,7 +19,7 @@
 }
 
 /* ---- the art: silhouette under, lit copy over ---- */
-.shot-table__cake .cake-art{position:relative;display:block;width:var(--cake-art-w);max-width:none;height:auto;margin-left:var(--cake-art-x);
+.shot-table__cake .cake-art{position:relative;z-index:1;display:block;width:var(--cake-art-w);max-width:none;height:auto;margin-left:var(--cake-art-x);
   overflow:visible;pointer-events:none}
 .shot-table__cake .cake-art--dark{position:absolute;left:0;top:0}
 .shot-table__cake .cake-art--lit{opacity:var(--cake-lux);transition:opacity var(--cake-t) linear}
@@ -30,6 +30,8 @@
 /* ---- flames: placed at each wick by cake.js; the body flickers, the lean wrapper leans and shrinks
    while she blows (written per frame), the flame itself grows in and goes out (WAAPI) ---- */
 .shot-table__cake .cake-flames,.shot-table__cake .cake-hits{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.shot-table__cake .cake-flames{z-index:2}
+.shot-table__cake .cake-hits{z-index:3}
 .shot-table__cake .cake-flame{position:absolute;transform-origin:50% 100%;pointer-events:none}
 .shot-table__cake .cake-flame__lean,.shot-table__cake .cake-flame__body{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%}
 .shot-table__cake .cake-flame__body{animation:cake-flick calc(1100ms * var(--t-scale)) var(--ease-inout) var(--cake-fd,0s) infinite}
@@ -54,11 +56,26 @@
 .shot-table__cake .cake-candle:focus-visible{outline:var(--focus-ring);outline-offset:2px}
 
 /* ---- the matchbox (88 × 64 or larger) and the match, placed in px by cake.js ---- */
-.shot-table__cake .cake-matchbox{position:absolute;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.shot-table__cake .cake-matchbox{position:absolute;z-index:3;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border-radius:var(--r-focus)}
+.shot-table__cake .cake-matchbox:focus{outline:none}
+.shot-table__cake .cake-matchbox:focus-visible{outline:var(--focus-ring);outline-offset:4px}
 .shot-table__cake .cake-matchbox svg{position:absolute;left:0;top:0;display:block;width:100%;height:100%;overflow:visible}   /* sized by cake.js */
 .shot-table__cake .cake-mb-lit{opacity:var(--cake-lux);transition:opacity var(--cake-t) linear}   /* over its own silhouette */
 .shot-table__cake .cake-matchbox.is-spent{pointer-events:none;cursor:default}
+.shot-table__cake .cake-match-arrow{
+  position:absolute;left:4%;top:-54px;width:64px;height:50px;
+  pointer-events:none;opacity:calc(.95 * var(--cake-lux, 1));
+  transition:opacity calc(240ms * var(--t-scale)) var(--ease-out);
+  animation:cake-arrow-bob calc(1600ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .cake-match-arrow svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+.shot-table__cake .cake-matchbox.is-spent .cake-match-arrow,
+.shot-table__cake .cake-match-arrow[hidden]{opacity:0;animation:none}
+@keyframes cake-arrow-bob{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-5px) rotate(1deg)}
+}
 .shot-table__cake .cake-match{position:absolute;width:0;height:0;pointer-events:none}
 .shot-table__cake .cake-match__tilt{position:absolute;left:0;top:0;width:0;height:0;rotate:20deg}
 .shot-table__cake .cake-match__stick{position:absolute;left:calc(var(--cake-mk) * -6px);top:calc(var(--cake-mk) * -6px);
@@ -111,5 +128,6 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .shot-table__cake .cake-flame__body{animation:none}
+  .shot-table__cake .cake-flame__body,
+  .shot-table__cake .cake-match-arrow{animation:none}
 }

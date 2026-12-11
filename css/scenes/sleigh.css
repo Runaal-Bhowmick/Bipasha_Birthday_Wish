@@ -1,0 +1,124 @@
+/* =====================================================================
+   css/scenes/sleigh.css · scene 11 `sleigh`: cartoon sleigh crosses the
+   night sky carrying "Bipasha's birthday: priority delivery" and drops
+   it into the gift scene.
+   ===================================================================== */
+
+.scene--sleigh{overflow:hidden}
+
+.scene--sleigh .sleigh-sky{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(100% 70% at 50% 0%, rgba(var(--rgb-moon),.14), transparent 68%);
+}
+.scene--sleigh .sleigh-star{
+  position:absolute;border-radius:50%;background:var(--c-wick);
+  opacity:var(--so, .55);
+  animation:sleigh-twinkle var(--sd, 3.4s) var(--ease-inout) var(--sdel, 0s) infinite;
+}
+@keyframes sleigh-twinkle{
+  0%,100%{opacity:var(--so, .55)}
+  50%{opacity:calc(var(--so, .55) * .3)}
+}
+
+.scene--sleigh .sleigh-stage{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+
+/* ---- flying cartoon sleigh ---- */
+.scene--sleigh .sleigh-rig{
+  position:absolute;left:0;top:16%;
+  width:clamp(210px, 58vw, 340px);
+  transform:translateX(-115%);
+  will-change:transform;
+}
+.scene--sleigh .sleigh-rig.is-flying{
+  animation:sleigh-cross calc(3800ms * var(--t-scale)) linear forwards;
+}
+@keyframes sleigh-cross{
+  0%{transform:translateX(-115%) translateY(14px) rotate(-2deg)}
+  25%{transform:translateX(12vw) translateY(-6px) rotate(1deg)}
+  50%{transform:translateX(calc(50vw - 50%)) translateY(-14px) rotate(0deg)}
+  75%{transform:translateX(84vw) translateY(-2px) rotate(2deg)}
+  100%{transform:translateX(118vw) translateY(16px) rotate(3deg)}
+}
+
+.scene--sleigh .sleigh-bob{
+  animation:sleigh-bob calc(720ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+@keyframes sleigh-bob{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+
+.scene--sleigh .sleigh-svg{
+  display:block;width:100%;height:auto;overflow:visible;
+}
+.scene--sleigh .sleigh-cargo{
+  transition:opacity calc(150ms * var(--t-scale)) linear;
+}
+.scene--sleigh .sleigh-rig.is-dropped .sleigh-cargo{
+  opacity:0;
+}
+
+/* priority delivery label tag */
+.scene--sleigh .sleigh-label{
+  display:inline-block;max-width:min(56vw, 240px);
+  padding:4px 9px 5px;border-radius:8px;
+  background:var(--c-wick);color:var(--c-ink);
+  border:1.5px solid rgba(var(--rgb-tungsten),.65);
+  box-shadow:0 8px 18px rgba(0,0,0,.55);
+  font:700 clamp(10.5px, 2.6vw, 13px)/1.2 var(--font-hand);
+  font-variation-settings:var(--hand-axes);
+  text-align:center;text-wrap:balance;
+}
+.scene--sleigh .sleigh-cargo-tag{
+  position:absolute;left:18%;bottom:calc(100% - 14px);
+  transform:rotate(-3deg);
+  transition:opacity calc(150ms * var(--t-scale)) linear;
+}
+.scene--sleigh .sleigh-rig.is-dropped .sleigh-cargo-tag{
+  opacity:0;
+}
+
+/* ---- dropping package with parachute ---- */
+.scene--sleigh .sleigh-drop{
+  position:absolute;left:50%;top:22%;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  translate:-50% 0;opacity:0;pointer-events:none;
+}
+.scene--sleigh .sleigh-drop.is-dropping{
+  animation:sleigh-parachute calc(1850ms * var(--t-scale)) var(--ease-out) forwards;
+}
+@keyframes sleigh-parachute{
+  0%{opacity:1;transform:translate(0, -10px) scale(.58) rotate(-4deg)}
+  25%{opacity:1;transform:translate(-18px, 12vh) scale(.86) rotate(5deg)}
+  55%{opacity:1;transform:translate(16px, 28vh) scale(1.02) rotate(-4deg)}
+  82%{opacity:1;transform:translate(-4px, 41vh) scale(1.06) rotate(2deg)}
+  92%{opacity:1;transform:translate(0, 44vh) scale(1.08, .94) rotate(0deg)}
+  100%{opacity:1;transform:translate(0, 43vh) scale(1) rotate(0deg)}
+}
+.scene--sleigh .sleigh-drop-svg{
+  width:clamp(76px, 22vw, 110px);height:auto;overflow:visible;
+}
+.scene--sleigh .sleigh-chute{
+  transition:opacity calc(320ms * var(--t-scale)) var(--ease-out),
+    transform calc(320ms * var(--t-scale)) var(--ease-out);
+  transform-box:fill-box;transform-origin:50% 100%;
+}
+.scene--sleigh .sleigh-drop.is-landed .sleigh-chute{
+  opacity:0;transform:scaleY(.35);
+}
+
+@media (orientation:landscape) and (max-height:500px){
+  .scene--sleigh .sleigh-rig{top:10%}
+  .scene--sleigh .sleigh-drop-svg{width:clamp(64px, 15vw, 88px)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scene--sleigh .sleigh-star,
+  .scene--sleigh .sleigh-bob,
+  .scene--sleigh .sleigh-rig.is-flying,
+  .scene--sleigh .sleigh-drop.is-dropping{animation:none}
+  .scene--sleigh .sleigh-rig{left:50%;top:18%;transform:translateX(-50%)}
+  .scene--sleigh .sleigh-drop{top:46%;opacity:1}
+}

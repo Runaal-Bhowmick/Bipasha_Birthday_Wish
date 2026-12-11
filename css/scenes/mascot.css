@@ -1,0 +1,309 @@
+/* =====================================================================
+   css/scenes/mascot.css · little birthday kitty sitting on the cake table
+   Sits inside .shot-table__cake, lit by --cake-lux alongside the cake & matchbox.
+   ===================================================================== */
+
+.shot-table__cake .cake-mascot{
+  --eye-x:0px;
+  --eye-y:0px;
+  position:absolute;z-index:2;
+  pointer-events:auto;
+}
+.shot-table__cake .cake-match{z-index:4}
+
+.shot-table__cake .mascot-btn{
+  position:relative;display:block;width:100%;height:100%;
+  padding:0;border:0;background:none;border-radius:var(--r-focus);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.shot-table__cake .mascot-btn:focus{outline:none}
+.shot-table__cake .mascot-btn:focus-visible{outline:var(--focus-ring);outline-offset:4px}
+
+.shot-table__cake .mascot-svg{
+  display:block;width:100%;height:100%;overflow:visible;
+}
+.shot-table__cake .mascot-dark{
+  position:absolute;left:0;top:0;z-index:0;pointer-events:none;
+}
+.shot-table__cake .mascot-lit{
+  position:relative;z-index:1;
+  opacity:var(--cake-lux, 1);
+  transition:opacity var(--cake-t, 0ms) linear;
+}
+
+/* ---- gentle breathing, tail swish, and blinking ---- */
+.shot-table__cake .mascot-body{
+  transform-box:fill-box;transform-origin:50% 94%;
+  animation:mascot-breathe calc(3400ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .mascot-tail{
+  transform-box:fill-box;transform-origin:15% 80%;
+  animation:mascot-tail calc(2600ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .mascot-eyes-open{
+  transform-box:fill-box;transform-origin:50% 50%;
+  animation:mascot-blink calc(4200ms * var(--t-scale)) ease-in-out infinite;
+}
+.shot-table__cake .mascot-pupil{
+  transform:translate(var(--eye-x), var(--eye-y));
+  transition:transform calc(90ms * var(--t-scale)) linear;
+}
+.shot-table__cake .mascot-blush{
+  opacity:.3;
+  transition:opacity calc(240ms * var(--t-scale)) var(--ease-out);
+}
+.shot-table__cake .mascot-eyes-happy,
+.shot-table__cake .mascot-mouth-happy,
+.shot-table__cake .mascot-float{
+  opacity:0;pointer-events:none;
+}
+
+@keyframes mascot-breathe{
+  0%,100%{transform:scale(1, 1)}
+  50%{transform:scale(1.015, .985)}
+}
+@keyframes mascot-tail{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(9deg)}
+}
+@keyframes mascot-blink{
+  0%,92%,100%{transform:scaleY(1)}
+  95%{transform:scaleY(.08)}
+}
+
+/* ---- tap reactions: blush, happy dance, cheer ---- */
+.shot-table__cake .cake-mascot[data-react="blush"] .mascot-eyes-open,
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-eyes-open{opacity:0;animation:none}
+.shot-table__cake .cake-mascot[data-react="blush"] .mascot-eyes-happy,
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-eyes-happy{opacity:1}
+.shot-table__cake .cake-mascot[data-react="blush"] .mascot-blush,
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-blush{opacity:.95}
+.shot-table__cake .cake-mascot[data-react="dance"] .mascot-blush{opacity:.68}
+.shot-table__cake .cake-mascot[data-react="dance"] .mascot-mouth-calm,
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-mouth-calm{opacity:0}
+.shot-table__cake .cake-mascot[data-react="dance"] .mascot-mouth-happy,
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-mouth-happy{opacity:1}
+
+.shot-table__cake .cake-mascot[data-react="blush"] .mascot-body{
+  animation:mascot-shy calc(950ms * var(--t-scale)) var(--ease-inout) 1;
+}
+.shot-table__cake .cake-mascot[data-react="blush"] .mascot-float--heart{
+  animation:mascot-float-up calc(1100ms * var(--t-scale)) var(--ease-out) 1;
+}
+
+.shot-table__cake .cake-mascot[data-react="dance"] .mascot-body{
+  animation:mascot-dance calc(460ms * var(--t-scale)) var(--ease-inout) 3;
+}
+.shot-table__cake .cake-mascot[data-react="dance"] .mascot-tail{
+  animation:mascot-tail calc(320ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .cake-mascot[data-react="dance"] .mascot-float--spark{
+  animation:mascot-float-up calc(1100ms * var(--t-scale)) var(--ease-out) 1;
+}
+
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-body{
+  animation:mascot-cheer calc(520ms * var(--t-scale)) var(--ease-spring) 2;
+}
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-float--heart,
+.shot-table__cake .cake-mascot[data-react="cheer"] .mascot-float--spark{
+  animation:mascot-float-up calc(1150ms * var(--t-scale)) var(--ease-out) 1;
+}
+
+@keyframes mascot-shy{
+  0%,100%{transform:rotate(0deg) scale(1)}
+  25%{transform:rotate(-5deg) scale(1.03, .97)}
+  60%{transform:rotate(4deg) scale(1.02, .98)}
+}
+@keyframes mascot-dance{
+  0%,100%{transform:translateY(0) rotate(0deg) scale(1, 1)}
+  25%{transform:translateY(-6px) rotate(-6deg) scale(.98, 1.04)}
+  50%{transform:translateY(0) rotate(0deg) scale(1.04, .95)}
+  75%{transform:translateY(-6px) rotate(6deg) scale(.98, 1.04)}
+}
+@keyframes mascot-cheer{
+  0%,100%{transform:translateY(0) scale(1, 1)}
+  35%{transform:translateY(-9px) scale(.97, 1.06)}
+  70%{transform:translateY(1px) scale(1.05, .94)}
+}
+@keyframes mascot-float-up{
+  0%{opacity:0;transform:translateY(6px) scale(.6)}
+  25%{opacity:1;transform:translateY(-2px) scale(1.05)}
+  100%{opacity:0;transform:translateY(-18px) scale(.9)}
+}
+
+/* ---- speech bubble ---- */
+.shot-table__cake .mascot-bubble{
+  position:absolute;left:50%;bottom:calc(100% + 8px);z-index:4;
+  transform:translateX(calc(-50% + var(--bubble-shift, 0px)));
+  width:max-content;max-width:min(44vw, 196px);
+  padding:7px 11px 8px;border-radius:12px;
+  background:var(--c-wick);color:var(--c-ink);
+  box-shadow:var(--sh-card);
+  font:700 var(--step--1)/1.22 var(--font-hand);
+  font-variation-settings:var(--hand-axes);
+  text-align:center;text-wrap:balance;pointer-events:none;
+  opacity:calc(var(--cake-lux, 1) * var(--bubble-on, 1));
+  transition:opacity calc(240ms * var(--t-scale)) var(--ease-out),
+    transform calc(260ms * var(--t-scale)) var(--ease-spring);
+}
+.shot-table__cake .mascot-bubble::after{
+  content:"";position:absolute;top:100%;left:calc(50% - var(--bubble-shift, 0px));
+  width:10px;height:8px;margin-left:-5px;
+  background:var(--c-wick);
+  clip-path:polygon(0 0, 100% 0, 50% 100%);
+}
+.shot-table__cake .mascot-bubble.is-pop{
+  animation:mascot-bubble-pop calc(320ms * var(--t-scale)) var(--ease-spring) 1;
+}
+@keyframes mascot-bubble-pop{
+  0%{transform:translateX(calc(-50% + var(--bubble-shift, 0px))) scale(.86)}
+  60%{transform:translateX(calc(-50% + var(--bubble-shift, 0px))) scale(1.06)}
+  100%{transform:translateX(calc(-50% + var(--bubble-shift, 0px))) scale(1)}
+}
+
+/* hide bubble when the table recedes behind cards, goes away, or blacks out */
+.shot--table.is-receded .mascot-bubble,
+.shot--table.is-gone .mascot-bubble,
+body[data-scene="peak"][data-phase="blackout"] .mascot-bubble{
+  --bubble-on:0;
+}
+
+@media (hover:hover){
+  .shot-table__cake .mascot-btn:hover .mascot-body{
+    transform:translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .shot-table__cake .mascot-body,
+  .shot-table__cake .mascot-tail,
+  .shot-table__cake .mascot-eyes-open,
+  .shot-table__cake .mascot-bubble.is-pop,
+  .shot-table__cake .cake-mascot[data-react] .mascot-body,
+  .shot-table__cake .cake-mascot[data-react] .mascot-tail,
+  .shot-table__cake .cake-mascot[data-react] .mascot-float,
+  .shot-table__cake .critter-rail,
+  .shot-table__cake .critter-flip,
+  .shot-table__cake .critter-bob,
+  .shot-table__cake .critter-wing,
+  .shot-table__cake .critter-tail{animation:none}
+  .shot-table__cake .mascot-pupil{transition:none}
+}
+
+/* =====================================================================
+   Cute small cats, dogs & butterflies running and flying around the cake
+   .cake-critters never sets opacity/z-index so each .critter-rail can orbit
+   behind (.cake-art z-index:1) and in front (z-index:4) of the cake.
+   ===================================================================== */
+.shot-table__cake .cake-critters{
+  position:absolute;inset:0;pointer-events:none;
+}
+.shot-table__cake .critter-rail{
+  position:absolute;inset:0;pointer-events:none;
+  animation:var(--orbit-anim, critter-orbit-cw) var(--orbit-dur, 7s) linear var(--orbit-delay, 0s) infinite;
+}
+.shot-table__cake .critter-sprite{
+  position:absolute;left:50%;top:var(--cy, 94%);width:var(--cw, 14%);
+  transform:translate(-50%, -100%);
+  opacity:var(--cake-lux, 1);
+  transition:opacity var(--cake-t, 0ms) linear;
+}
+.shot-table__cake .critter-flip{
+  animation:var(--flip-anim, critter-flip-cw) var(--orbit-dur, 7s) steps(1, end) var(--orbit-delay, 0s) infinite;
+}
+.shot-table__cake .critter-bob{
+  animation:critter-run-bob calc(380ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .critter--fly .critter-bob{
+  animation:critter-fly-bob calc(920ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .critter-svg{
+  display:block;width:100%;height:auto;overflow:visible;
+}
+.shot-table__cake .critter-tail{
+  transform-box:fill-box;transform-origin:85% 70%;
+  animation:critter-tail-wag calc(340ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .critter-wing{
+  transform-box:fill-box;transform-origin:100% 50%;
+  animation:critter-wing-flap calc(240ms * var(--t-scale)) var(--ease-inout) infinite;
+}
+.shot-table__cake .critter-wing--r{
+  transform-origin:0% 50%;
+  animation-direction:reverse;
+}
+
+/* clockwise orbit: across the front left -> right (z-index 4), curves behind right -> left (z-index 0) */
+@keyframes critter-orbit-cw{
+  0%{transform:translate(-56%, 2%);z-index:4}
+  23%{transform:translate(0%, 5%) scale(1.04);z-index:4}
+  47%{transform:translate(56%, 2%);z-index:4}
+  48%{transform:translate(59%, -3%) scale(.84);z-index:0}
+  73%{transform:translate(0%, -6%) scale(.82);z-index:0}
+  97%{transform:translate(-59%, -3%) scale(.84);z-index:0}
+  98%,100%{transform:translate(-56%, 2%);z-index:4}
+}
+@keyframes critter-orbit-ccw{
+  0%{transform:translate(56%, 2%);z-index:4}
+  23%{transform:translate(0%, 5%) scale(1.04);z-index:4}
+  47%{transform:translate(-56%, 2%);z-index:4}
+  48%{transform:translate(-59%, -3%) scale(.84);z-index:0}
+  73%{transform:translate(0%, -6%) scale(.82);z-index:0}
+  97%{transform:translate(59%, -3%) scale(.84);z-index:0}
+  98%,100%{transform:translate(56%, 2%);z-index:4}
+}
+
+/* butterflies sweep wider and swoop gently up & down around the cake */
+@keyframes critter-fly-cw{
+  0%{transform:translate(-64%, -2%);z-index:4}
+  23%{transform:translate(0%, 7%) scale(1.06);z-index:4}
+  47%{transform:translate(64%, -4%);z-index:4}
+  48%{transform:translate(66%, -10%) scale(.86);z-index:0}
+  73%{transform:translate(0%, -14%) scale(.82);z-index:0}
+  97%{transform:translate(-66%, -8%) scale(.86);z-index:0}
+  98%,100%{transform:translate(-64%, -2%);z-index:4}
+}
+@keyframes critter-fly-ccw{
+  0%{transform:translate(64%, -3%);z-index:4}
+  23%{transform:translate(0%, 6%) scale(1.06);z-index:4}
+  47%{transform:translate(-64%, -5%);z-index:4}
+  48%{transform:translate(-66%, -11%) scale(.86);z-index:0}
+  73%{transform:translate(0%, -15%) scale(.82);z-index:0}
+  97%{transform:translate(66%, -8%) scale(.86);z-index:0}
+  98%,100%{transform:translate(64%, -3%);z-index:4}
+}
+
+@keyframes critter-flip-cw{
+  0%,47%{transform:scaleX(1)}
+  48%,97%{transform:scaleX(-1)}
+  98%,100%{transform:scaleX(1)}
+}
+@keyframes critter-flip-ccw{
+  0%,47%{transform:scaleX(-1)}
+  48%,97%{transform:scaleX(1)}
+  98%,100%{transform:scaleX(-1)}
+}
+
+@keyframes critter-run-bob{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  35%{transform:translateY(-5px) rotate(-3deg)}
+  70%{transform:translateY(-1px) rotate(3deg)}
+}
+@keyframes critter-fly-bob{
+  0%,100%{transform:translateY(0) rotate(-4deg)}
+  50%{transform:translateY(-8px) rotate(5deg)}
+}
+@keyframes critter-tail-wag{
+  0%,100%{transform:rotate(-10deg)}
+  50%{transform:rotate(14deg)}
+}
+@keyframes critter-wing-flap{
+  0%,100%{transform:scaleX(1) skewY(0deg)}
+  50%{transform:scaleX(.28) skewY(6deg)}
+}
+
+.shot--table.is-receded .critter-sprite,
+.shot--table.is-gone .critter-sprite{
+  opacity:0;
+}

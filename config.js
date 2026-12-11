@@ -57,6 +57,7 @@ window.BDAY_CONFIG = {
     { src: "assets/images/photo2.jpg", caption: "" },
     // { src: "assets/images/photo3.jpg", caption: "" },
   ],
+  fogPhoto: "assets/images/photo1.jpg",   // picture hidden under the steamy fog window
 
   /* ---------- 6. Music ----------------------------------------------------- */
   music: {
@@ -184,25 +185,71 @@ a very happy birthday babyy ❤️
       playing: "(It’s your song today.)",
       blocked: "(No sound? Tap Play music, up top.)",
       missing: "(The record’s quiet tonight. The show goes on.)",
+      toCalendar: "Check the calendar",
       projectorOn: "Turn on the projector"
+    },
+    calendar: {                                           // scene 3: 2026 flip calendar
+      intro: "Let’s see how long this year has been…",
+      mondayJoke: "On a Monday, but we’re not working today.",
+      birthday: "Finally… it’s your birthday! 🎉",
+      celebrate: "Let’s celebrate",
+      captions: [
+        "Jan: new year, same us",
+        "Feb: short & sweet",
+        "Mar: spring sneaking in",
+        "Apr: chasing little laughs",
+        "May: warmer evenings",
+        "Jun: half the year gone",
+        "Jul: mid-year memories",
+        "Aug: late-night talks",
+        "Sep: autumn getting close",
+        "Oct: spooky season",
+        "Nov: almost countdown time",
+        "Dec: almost there…"
+      ]
+    },
+    fog: {                                                // scene 10: snowy fog window
+      prompt: "Drag your finger across the window to wipe away the fog.",
+      hint: "(Keep wiping to see the picture — stop and it’ll fog back over.)",
+      toGift: "A gift for you",
+      toProjector: "Turn on the projector",
+      windowAria: "Snowy, steamy window. Drag to wipe away the fog."
+    },
+    sleigh: {                                             // scene 11: sleigh delivery
+      note: "(Special delivery incoming...)",
+      label: "Bipasha's birthday: priority delivery",
+      landed: "(Delivered!)",
+      toGift: "A gift for you"
     },
     projector: {                                          // scene 3: the photos
       starring: "STARRING",
       portraitAlt: "{name}",
       next: "Next photo",
       back: "Back",
-      skip: "Skip to the cake",
+      skip: "Skip to the wish",
       counter: "Photo {n} / {total}",
       photoAlt: "Photo {n} of {total}",
       captionHint: "(add a caption in config.js)",        // only seen with ?preview
+      toLantern: "Release a wish lantern",
       bringCake: "Bring out the cake"
     },
+    lantern: {                                            // scene 4: wish lantern
+      prompt: "Write a wish for the night sky.",
+      placeholder: "Type your wish here...",
+      needWish: "(Write a wish in the box first!)",
+      release: "Release the lantern",
+      rising: "(Up it goes into the night sky...)",
+      released: "(Your wish is in the stars, {name}.)",
+      bringCake: "Bring out the cake",
+      inputAria: "Write your wish for the lantern"
+    },
     cake: {                                               // scene 4: candles and the wish
-      enter: "(Candles first. Then a wish.)",
+      enter: "Hold the matchstick and rub it across the matchbox to light it.",
       strike: "Strike a match",
-      strikeHint: "(Tap it, or swipe the match along the box.)",
+      strikeHint: "(Press and drag the match across the purple box.)",
       light: "Light the candles",
-      lightHint: "(Touch the flame to each wick, or tap Light the candles.)",
+      lightGuide: "Slide the lit match to each candle, one at a time.",
+      lightHint: "(Hold anywhere and move the flame onto each wick.)",
       counter: "{n} of {total} lit",
       candleAria: "Light candle {n} of {total}",
       wish: "Make a wish. Take your time.",
@@ -213,6 +260,13 @@ a very happy birthday babyy ❤️
       listening: "Blow now. I’m listening.",
       micFailed: "Couldn’t hear you. Hold the label instead."
     },
+    mascot: {                                             // little kitty on the cake table
+      aria: "Birthday kitty on the table. Tap for a reaction.",
+      say: "Happy birthday, Bipasha!",
+      blush: "Happy birthday, Bipasha! ♥",
+      dance: "Happy birthday, Bipasha!",
+      cheer: "Happy birthday, Bipasha! ✨"
+    },
     peak: {                                               // scene 5: your name in lights
       title: "Happy birthday,",
       wishMade: "(Wish made at {time}. Don’t tell anyone.)",
@@ -221,13 +275,27 @@ a very happy birthday babyy ❤️
       sr: "Happy birthday, {name}. Your name is in lights.",
       srCustom: "Happy birthday, {name}. The sign says {lights}."
     },
-    card: {                                               // scene 6: the cue cards
+    card: {                                               // scene 7: the cue cards
       next: "Next card",
       back: "Back",
       counter: "{n} / {total}",
       cardLabel: "Card {n} of {total}",
+      toRiver: "Float your blessings",
       lightsOff: "Turn off the lights",
       readAll: "Read it all at once"
+    },
+    river: {                                              // scene 8: lantern river
+      note: "(Tap any paper boat to read its blessing for the year.)",
+      lightsOff: "Turn off the lights",
+      blessings: [
+        "Peace in every morning",
+        "Laughter that stays",
+        "Brave new adventures",
+        "Gentle days ahead",
+        "Dreams that bloom",
+        "Always feeling loved",
+        "Bright skies all year"
+      ]
     },
     gift: {                                               // scene 8: the gift (last scene)
       closedNote: "(Go on. Open it.)",
@@ -248,11 +316,12 @@ a very happy birthday babyy ❤️
       close: "Close",
       fileName: "a-letter-for-{name}"
     },
-    curtain: {                                            // scene 7: one light stays on
+    curtain: {                                            // scene 9: one light stays on
       direction: "(The show’s over. One light stays on for you.)",
       title: "Happy birthday, {name}.",
       playbill: "Opening night · {date} · {time}",
       credit: "Lights, music and words by {from}.",
+      toFog: "Look out the window",
       toGift: "A gift for you",
       replay: "Start from the top",
       relight: "or light the candles again",

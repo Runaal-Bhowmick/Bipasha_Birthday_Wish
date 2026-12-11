@@ -2,21 +2,29 @@
    Scenes, transitions (dip / cut / recede), the slate, error isolation and the failsafe tape. */
 (function (BDAY) {
   'use strict';
-  var SCENES = ['dark', 'record', 'projector', 'cake', 'peak', 'card', 'curtain', 'gift'];
+  var SCENES = ['dark', 'record', 'calendar', 'projector', 'lantern', 'cake', 'peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift'];
   var ENTRY = {
     dark: { action: 'replay', label: 'curtain.replay', via: 'dip' },
     record: { action: 'play-record', label: 'dark.playRecord', via: 'dip' },
-    projector: { action: 'projector-on', label: 'record.projectorOn', via: 'dip' },
-    cake: { action: 'bring-cake', label: 'projector.bringCake', via: 'dip' },
+    calendar: { action: 'open-calendar', label: 'record.toCalendar', via: 'dip' },
+    projector: { action: 'projector-on', label: 'calendar.celebrate', via: 'dip' },
+    lantern: { action: 'open-lantern', label: 'projector.toLantern', via: 'dip' },
+    cake: { action: 'bring-cake', label: 'lantern.bringCake', via: 'dip' },
     peak: { action: 'blow', label: 'cake.hold', via: 'cut' },
     card: { action: 'open-card', label: 'peak.openCard', via: 'recede' },
-    curtain: { action: 'lights-off', label: 'card.lightsOff', via: 'cut' },
-    gift: { action: 'to-gift', label: 'curtain.toGift', via: 'dip' }
+    river: { action: 'open-river', label: 'card.toRiver', via: 'dip' },
+    curtain: { action: 'lights-off', label: 'river.lightsOff', via: 'cut' },
+    fog: { action: 'open-fog', label: 'curtain.toFog', via: 'dip' },
+    sleigh: { action: 'open-sleigh', label: 'fog.toGift', via: 'dip' },
+    gift: { action: 'to-gift', label: 'sleigh.toGift', via: 'dip' }
   };
-  var PHASES = { dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'], projector: ['slide-0'],
+  var PHASES = { dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'],
+    calendar: ['opening', 'flipping', 'december', 'birthday'],
+    projector: ['slide-0'], lantern: ['typing', 'rising', 'sky'],
     cake: ['unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
     peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'],
-    curtain: ['fading', 'ghost'], gift: ['closed', 'opening', 'opened'] };
+    river: ['floating'], curtain: ['fading', 'ghost'], fog: ['fogged', 'clearing'],
+    sleigh: ['crossing', 'dropping', 'landed'], gift: ['closed', 'opening', 'opened'] };
   var KEYS = { projector: { next: 'next-photo', prev: 'prev-photo' }, card: { next: 'next-card', prev: 'prev-card', space: 'next-card' } };
   var defs = {}, placeholders = {}, ctxs = {}, shots = {}, cur = null, curPhase = null, running = null, isBusy = false;
   var started = false, crashId = null, stageEl = null, uiLayerEl = null;
@@ -324,7 +332,7 @@
       setBusy(true);
       var exitP = from ? leave(from, 'cake', 'dip') : Promise.resolve();
       await BDAY.room.dim(true);
-      resetAll(['peak', 'card', 'curtain', 'gift'], 'relight');
+      resetAll(['peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift'], 'relight');
       BDAY.fx.clear();
       BDAY.audio.hush(0);
       BDAY.emit('reset', { kind: 'relight' });

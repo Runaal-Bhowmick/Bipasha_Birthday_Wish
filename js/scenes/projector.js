@@ -394,7 +394,7 @@
       cap = el('p', { class: 'caption proj-caption', hidden: true });
       counter = el('p', { class: 'counter proj-counter', hidden: true });
       next = ui.tape('projector.next', 'next-photo');
-      cake = ui.tape('projector.bringCake', 'bring-cake');
+      cake = ui.tape('projector.toLantern', 'open-lantern');
       back = ui.ghost('projector.back', 'prev-photo');
       skip = ui.ghost('projector.skip', 'skip-photos');
       [[next, 'proj-next'], [cake, 'proj-cake'], [back, 'proj-back'], [skip, 'proj-skip']].forEach(function (p) { p[0].classList.add(p[1]); });
@@ -411,13 +411,15 @@
       ui.onAction('projector-on', function () { BDAY.sfx.play('kachunk'); });
       ctx.action('next-photo', function () { go(ctx, 1); });
       ctx.action('prev-photo', function () { go(ctx, -1); });
+      ctx.action('open-lantern', function () { ctx.next(); });
       ctx.action('bring-cake', function () { ctx.next(); });
       ctx.action('skip-photos', function () { ctx.next(); });
       BDAY.photos.ready.then(function () { settled = true; });
       state();
     },
     enter: function (ctx) {
-      var rd = ctx.reduced;
+      var rd = ctx.reduced, f = ctx.forward();
+      if (f) { cake.setAttribute('data-action', f.action); BDAY.ui.label(cake, f.label); }
       k = 0; changing = false; shown = title;
       if (ctx.entry.trigger !== 'projector-on') BDAY.sfx.play('kachunk');
       BDAY.room.cue('house');

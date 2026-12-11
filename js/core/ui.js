@@ -319,7 +319,8 @@
   function hold(btn, o) {
     o = o || {};
     if (!btn) return { complete: noop, reset: noop, off: noop };
-    var dur = o.ms == null ? 1200 : o.ms, minPress = o.minPress == null ? 250 : o.minPress;
+    var dur = o.ms == null ? 1200 : o.ms, autoDur = o.autoMs == null ? dur : o.autoMs, minPress = o.minPress == null ? 250 : o.minPress;
+    var requireHold = !!o.requireHold;
     var k = 0, mode = 'idle', pressAt = 0, offLoop = null, pid = null, keyDown = null;
     var setK = function (v) {
       k = Math.max(0, Math.min(1, v));
@@ -335,7 +336,8 @@
       if (offLoop) return;
       offLoop = BDAY.clock.frame(function (dt) {
         if (mode === 'pressing' || mode === 'auto') {
-          setK(k + dt / dur);
+          var span = mode === 'auto' ? autoDur : dur;
+          setK(k + dt / span);
           if (k < 1) return true;
           offLoop = null;
           finish();
@@ -366,7 +368,7 @@
     };
     var release = function () {
       if (mode !== 'pressing') return 'none';
-      if (BDAY.clock.now() - pressAt < minPress) return 'quick';
+      if (!requireHold && BDAY.clock.now() - pressAt < minPress) return 'quick';
       mode = 'falling';
       loop();
       safeCall(o.onRelease, k);
@@ -387,7 +389,10 @@
       pointercancel: function (e) {
         if (e.pointerId !== pid) return;
         pid = null;
-        if (mode === 'pressing') { mode = 'falling'; loop(); }
+        if (mode === 'pressing') {
+          if (requireHold) { release(); swallowClick(500); }
+          else { mode = 'falling'; loop(); }
+        }
       },
       keydown: function (e) {
         if (e.key === 'Enter') {

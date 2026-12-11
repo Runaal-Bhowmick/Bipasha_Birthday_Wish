@@ -192,11 +192,13 @@
       var acts = el('div', { class: 'curtain-acts' }, el('div', { class: 'dock__row' }, toGift), gaffers, relight);
       ctx.dock.appendChild(bill);
       ctx.dock.appendChild(acts);
+      ctx.action('open-fog', function () { ctx.next(); });
       ctx.action('to-gift', function () { ctx.next(); });
       ctx.action('relight', function () { BDAY.director.relight(); });
     },
     enter: function (ctx) {
-      var rd = ctx.reduced;
+      var rd = ctx.reduced, f = ctx.forward();
+      if (f) { toGift.setAttribute('data-action', f.action); BDAY.ui.label(toGift, f.label); }
       quiet();
       words();
       layout(ctx);

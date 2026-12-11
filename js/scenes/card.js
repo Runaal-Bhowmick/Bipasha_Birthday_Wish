@@ -268,6 +268,7 @@
 
     ctx.action('next-card', function () { go(ctx, 1); });
     ctx.action('prev-card', function () { go(ctx, -1); });
+    ctx.action('open-river', function () { ctx.next(); });
     ctx.action('lights-off', function () { ctx.next(); });
 
     /* the card itself: a tap is "next", a swipe left / right is next / back; both end in the button's click
@@ -298,6 +299,8 @@
   }
 
   function enter(ctx) {
+    var f = ctx.forward();
+    if (f) { off.setAttribute('data-action', f.action); BDAY.ui.label(off, f.label); }
     k = 1;
     still(deck);
     still(ctx.dock);
