@@ -190,11 +190,14 @@
       });
       var onLag = function (kind) {
         if (!wantPlaying || userPaused || BDAY.clock.paused || state !== 'playing') return;
+        var ct0 = el ? el.currentTime || 0 : 0;
         if (stallTimer) clearTimeout(stallTimer);
         stallTimer = setTimeout(function () {
           stallTimer = 0;
-          if (el && (el.paused || el.readyState < 3)) recover(kind);
-        }, 1200);
+          if (!el || !wantPlaying || userPaused || BDAY.clock.paused || state !== 'playing') return;
+          var froze = el.paused || Math.abs((el.currentTime || 0) - ct0) < 0.02;
+          if (froze) recover(kind);
+        }, 1500);
       };
       el.addEventListener('stalled', function () { onLag('stall'); });
       el.addEventListener('waiting', function () { onLag('waiting'); });
@@ -287,7 +290,7 @@
   A.seek = function (sec) {
     if (!el || state === 'missing') return Promise.resolve(false);
     return new Promise(function (resolve) {
-      var done = false, tm = 0;
+      var done = false, tm = 0, target = Math.max(0, +sec || 0);
       var check = function () { if (!el.seeking && el.readyState >= 3) fin(true); };
       var fin = function (ok) {
         if (done) return;
@@ -295,12 +298,25 @@
         clearTimeout(tm);
         el.removeEventListener('seeked', check);
         el.removeEventListener('canplay', check);
+        el.removeEventListener('loadedmetadata', doSeek);
         resolve(ok);
+      };
+      var doSeek = function () {
+        if (done) return;
+        el.removeEventListener('loadedmetadata', doSeek);
+        try { el.currentTime = target; } catch (e) { fin(false); }
       };
       tm = setTimeout(function () { fin(!el.seeking && el.readyState >= 3); }, 1800);
       el.addEventListener('seeked', check);
       el.addEventListener('canplay', check);
-      try { el.currentTime = Math.max(0, +sec || 0); } catch (e) { fin(false); }
+      if (el.paused && blobUrl && el.src !== blobUrl) {
+        el.addEventListener('loadedmetadata', doSeek);
+        try { el.src = blobUrl; el.load(); } catch (e) { el.removeEventListener('loadedmetadata', doSeek); doSeek(); }
+      } else if (el.readyState === 0) {
+        el.addEventListener('loadedmetadata', doSeek);
+      } else {
+        doSeek();
+      }
     });
   };
   A.duck = function (k, ms) {
