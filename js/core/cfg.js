@@ -186,6 +186,7 @@
     out.lights = safe(function () { return signText(p.lights != null ? p.lights : r.lights, out); }, '');
     out.portrait = safe(function () { return str(r.portrait).trim(); }, '');
     out.replyLink = safe(function () { return safeLink(p.reply != null ? p.reply : r.replyLink, 'replyRefused'); }, '');
+    out.giftVideo = safe(function () { return str(r.giftVideo).trim(); }, '');
     out.giftLink = safe(function () { return safeLink(p.gift != null ? p.gift : r.giftLink, 'giftRefused'); }, '');
     out.birthday = safe(function () { return birthday(p.date != null ? p.date : r.birthdayDate); }, null);
     out.age = safe(function () {

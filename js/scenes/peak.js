@@ -673,7 +673,7 @@
       }));
       var go = red ? 300 : 900;   // engines start 50–300 ms late, so the first note lands by 1.2 s
       ctx.at(go, function () { r.wantStart = true; if (r.seek === true) startSong(r); });
-      ctx.at(go + 900, function () { if (!r.advanced) fallBack(r, 'stall'); });
+      ctx.at(go + 1400, function () { if (!r.advanced) fallBack(r, 'stall'); });
     } else ctx.at(red ? 300 : 1200, function () { clunk(r); });
     soon(function () { loop(r); });   // the cut can arrive from inside a frame (the hold completing)
   }

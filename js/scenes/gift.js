@@ -4,7 +4,7 @@
 (function (BDAY) {
   'use strict';
   var C = null, stage = null, curtains = null, boxBtn = null, noteEl = null, openBtn = null, playBtn = null, replayBtn = null, relightBtn = null;
-  var opened = false, opening = false, fxHandle = null;
+  var opened = false, opening = false, fxHandle = null, videoSession = null;
 
   function U() { return BDAY.util; }
   function still(el) {
@@ -136,7 +136,7 @@
   }
 
   function buildPlayButton() {
-    var href = BDAY.cfg.giftLink;
+    var vid = BDAY.cfg.giftVideo, href = !vid ? BDAY.cfg.giftLink : '';
     var b = href
       ? BDAY.ui.linkTape('gift.play', href, 'play-gift')
       : BDAY.ui.tape('gift.play', 'play-gift');
@@ -149,6 +149,163 @@
     b.appendChild(ic.firstChild);
     b.appendChild(document.createTextNode(labelText));
     return b;
+  }
+
+  function cleanupVideo() {
+    var s = videoSession;
+    if (!s) return;
+    videoSession = null;
+    if (s.playTm) clearTimeout(s.playTm);
+    if (s.volRaf) cancelAnimationFrame(s.volRaf);
+    if (s.offFs) s.offFs();
+    if (s.offResize) s.offResize();
+    if (s.offOv) s.offOv();
+    if (s.video) {
+      try { s.video.pause(); s.video.removeAttribute('src'); s.video.load(); } catch (e) { /* ignore */ }
+    }
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } catch (e) { /* ignore */ }
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
+    } catch (e) { /* ignore */ }
+  }
+
+  function openVideo(ctx) {
+    var src = BDAY.cfg.giftVideo;
+    if (!src) return;
+    cleanupVideo();
+    if (BDAY.audio.state() === 'playing') BDAY.audio.hush(600);
+
+    var s = videoSession = { video: null, playTm: 0, volRaf: 0, offFs: null, offResize: null, offOv: null, enteredFs: false };
+    var rd = !!(ctx && ctx.reduced);
+    var sc = BDAY.clock ? BDAY.clock.scale : 1;
+
+    BDAY.ui.overlay.open('gift-video', {
+      returnTo: playBtn,
+      build: function (ov) {
+        ov.classList.add('overlay--video');
+        var el = U().el;
+        var video = el('video', {
+          class: 'gift-cinema__video',
+          src: src,
+          playsinline: true,
+          'webkit-playsinline': true,
+          controls: true,
+          preload: 'auto',
+          'aria-label': BDAY.t('gift.play') || 'Play'
+        });
+        var closeBtn = BDAY.ui.ghost('gift.closeVideo', 'close-gift-video', { hidden: false });
+        closeBtn.className = 'ghost gift-cinema__close';
+        var frame = el('div', { class: 'gift-cinema__frame' }, video, closeBtn);
+        var cinema = el('div', { class: 'gift-cinema' }, frame);
+        ov.appendChild(cinema);
+        s.video = video;
+
+        /* unlock the <video> inside the tap gesture so delayed play() succeeds on mobile */
+        try {
+          video.muted = true;
+          var up = video.play();
+          video.pause();
+          video.currentTime = 0;
+          video.muted = false;
+          if (up && up.catch) up.catch(function () {});
+        } catch (e) { /* ignore */ }
+
+        /* enter native fullscreen if supported */
+        try {
+          if (ov.requestFullscreen) ov.requestFullscreen().catch(function () {});
+          else if (ov.webkitRequestFullscreen) ov.webkitRequestFullscreen();
+        } catch (e) { /* ignore */ }
+
+        var applyRotate = function (force) {
+          if (videoSession !== s) return;
+          if (force && window.innerHeight > window.innerWidth) cinema.classList.add('is-rotated');
+          else cinema.classList.remove('is-rotated');
+        };
+
+        /* animate entrance and rotate to landscape on portrait phones */
+        requestAnimationFrame(function () {
+          if (videoSession !== s) return;
+          cinema.classList.add('is-entered');
+          if (window.innerHeight > window.innerWidth) {
+            var ori = screen.orientation;
+            if (ori && typeof ori.lock === 'function') {
+              try {
+                Promise.resolve(ori.lock('landscape')).then(function () {
+                  if (ori.type && ori.type.indexOf('portrait') >= 0) applyRotate(true);
+                }, function () {
+                  applyRotate(true);
+                });
+              } catch (e) { applyRotate(true); }
+            } else {
+              applyRotate(true);
+            }
+          }
+        });
+
+        var onResize = function () {
+          if (window.innerWidth >= window.innerHeight) cinema.classList.remove('is-rotated');
+        };
+        window.addEventListener('resize', onResize);
+        s.offResize = function () { window.removeEventListener('resize', onResize); };
+
+        var onFs = function () {
+          var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (active) s.enteredFs = true;
+          else if (s.enteredFs && BDAY.ui.overlay.current() === 'gift-video') BDAY.ui.overlay.close();
+        };
+        document.addEventListener('fullscreenchange', onFs);
+        document.addEventListener('webkitfullscreenchange', onFs);
+        s.offFs = function () {
+          document.removeEventListener('fullscreenchange', onFs);
+          document.removeEventListener('webkitfullscreenchange', onFs);
+        };
+
+        s.offOv = BDAY.on('overlay', function (d) {
+          if (!d || d.name !== 'gift-video') cleanupVideo();
+        });
+
+        /* after rotation/fullscreen settles, slowly fade in and start the video */
+        var waitMs = Math.round((rd ? 180 : 720) * sc);
+        s.playTm = setTimeout(function () {
+          s.playTm = 0;
+          if (videoSession !== s) return;
+          cinema.classList.add('is-playing');
+          try { video.currentTime = 0; } catch (e) { /* ignore */ }
+          if (!BDAY.env.volumeLocked) {
+            try { video.volume = 0; } catch (e) { /* ignore */ }
+          }
+          var startRamp = function () {
+            if (videoSession !== s || BDAY.env.volumeLocked) return;
+            var t0 = performance.now(), dur = Math.round((rd ? 200 : 1000) * sc);
+            var step = function (now) {
+              if (videoSession !== s) return;
+              var k = dur > 0 ? Math.min(1, (now - t0) / dur) : 1;
+              try { video.volume = k; } catch (e) { /* ignore */ }
+              if (k < 1) s.volRaf = requestAnimationFrame(step);
+              else s.volRaf = 0;
+            };
+            s.volRaf = requestAnimationFrame(step);
+          };
+          var p;
+          try { p = video.play(); } catch (e) { p = null; }
+          if (p && typeof p.then === 'function') {
+            p.then(startRamp, function () {
+              if (videoSession !== s) return;
+              try {
+                video.muted = true;
+                var mp = video.play();
+                if (mp && mp.catch) mp.catch(function () {});
+              } catch (e2) { /* controls stay visible */ }
+            });
+          } else {
+            startRamp();
+          }
+        }, waitMs);
+      }
+    });
   }
 
   function burst() {
@@ -231,10 +388,15 @@
 
     ctx.action('open-gift', function () { openGift(ctx); });
     ctx.action('play-gift', function () {
+      if (BDAY.cfg.giftVideo) {
+        openVideo(ctx);
+        return;
+      }
       if (!BDAY.cfg.giftLink) {
         if (BDAY.ui.text(noteEl, 'gift.playMissing', null, { say: true })) BDAY.ui.show(noteEl);
       }
     });
+    BDAY.ui.onAction('close-gift-video', function () { BDAY.ui.overlay.close(); });
     ctx.action('replay', function () { BDAY.director.replay(); });
     ctx.action('relight', function () { BDAY.director.relight(); });
   }
@@ -276,6 +438,7 @@
   }
 
   function exit(ctx) {
+    cleanupVideo();
     if (fxHandle) { fxHandle.stop(300); fxHandle = null; }
     var o = { ms: ctx.reduced ? 200 : 300, easing: U().EASE.out, fill: 'forwards', reduced: 'run' };
     return Promise.all([
@@ -285,6 +448,7 @@
   }
 
   function reset(ctx) {
+    cleanupVideo();
     opened = false;
     opening = false;
     if (fxHandle) { fxHandle.stop(0); fxHandle = null; }

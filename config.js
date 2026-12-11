@@ -30,7 +30,8 @@ window.BDAY_CONFIG = {
   from: "",              // your name. "" = your name is never shown anywhere
   replyLink: "",         // optional: a link she can tap at the very end to message you,
                          // e.g. "https://wa.me/6281234567890". "" = no button
-  giftLink: "https://youtu.be/zEenUSNHwaU", // link opened by the "Play" button after she opens the gift
+  giftVideo: "assets/Gift2/Birthday_Gift_2.mp4", // local video played fullscreen when she taps "Play"
+  giftLink: "https://youtu.be/zEenUSNHwaU",       // fallback link if giftVideo is ""
 
   /* ---------- 3. Dates and clocks ----------------------------------------- */
   birthdayDate: "",      // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
@@ -234,7 +235,8 @@ a very happy birthday babyy ❤️
       openAria: "Tap to open your gift",
       openedNote: "(This one’s for you, {name}.)",
       play: "Play",
-      playMissing: "(Add your giftLink in config.js)"
+      playMissing: "(Add giftVideo or giftLink in config.js)",
+      closeVideo: "Close"
     },
     letter: {                                             // the whole message on one page
       heading: "For {nickname}",

@@ -5,6 +5,7 @@
   var noop = function () {};
   var el = null, ctx = null, state = 'idle', userPaused = false, unlocked = false, silentDone = false;
   var fade = null, silenceToken = 0, everPlayed = false, wasPlaying = false, warned = {};
+  var wantPlaying = false, blobUrl = '', stallTimer = 0, pauseTimer = 0, retries = 0;
   var A = {};
 
   function M() { return (BDAY.cfg && BDAY.cfg.music) || { src: '', volume: 1, beat: 0.673 }; }
@@ -36,11 +37,64 @@
     if (!p || typeof p.then !== 'function') return Promise.resolve(!el.paused);
     return p.then(function () { return true; }, function (err) { warnOnce('play', err); return false; });
   }
+  function clearRecovery() {
+    if (stallTimer) { clearTimeout(stallTimer); stallTimer = 0; }
+    if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = 0; }
+  }
+  function pauseEl() {
+    wantPlaying = false;
+    clearRecovery();
+    if (!el) return;
+    try { el.pause(); } catch (e) { /* ignore */ }
+  }
+  function swapBlob(resumeAt) {
+    if (!el || !blobUrl || el.src === blobUrl) return false;
+    try {
+      var shouldResume = resumeAt != null;
+      var resumeSec = shouldResume ? Math.max(0, +resumeAt || 0) : 0;
+      el.src = blobUrl;
+      el.load();
+      if (shouldResume) {
+        var onMeta = function () {
+          el.removeEventListener('loadedmetadata', onMeta);
+          try { el.currentTime = resumeSec; } catch (e) { /* ignore */ }
+          if (wantPlaying && !userPaused && !BDAY.clock.paused) playEl(true).then(settle);
+        };
+        el.addEventListener('loadedmetadata', onMeta);
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function preloadBlob(src) {
+    if (!src || BDAY.env.file || typeof window.fetch !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return;
+    try {
+      fetch(src).then(function (r) { return r && r.ok ? r.blob() : null; }).then(function (blob) {
+        if (!blob || !blob.size || state === 'missing') return;
+        blobUrl = URL.createObjectURL(blob);
+        if (el && el.paused && !wantPlaying && (state === 'idle' || state === 'blocked')) swapBlob(null);
+      }).catch(noop);
+    } catch (e) { /* fall back to streaming src */ }
+  }
+  function recover(reason) {
+    if (!el || !wantPlaying || userPaused || BDAY.clock.paused || state !== 'playing') return;
+    if (retries >= 3) return;
+    retries++;
+    if (reason === 'ended') {
+      try { el.currentTime = 0; } catch (e) { /* ignore */ }
+      playEl(true);
+      return;
+    }
+    if ((reason === 'stall' || reason === 'waiting') && blobUrl && el.src !== blobUrl) {
+      swapBlob(el.currentTime || 0);
+      return;
+    }
+    if (el.paused) playEl(true);
+  }
   function settle(ok) {
     if (state === 'missing') return false;
-    if (userPaused) { try { el.pause(); } catch (e) { /* ignore */ } setState(); return false; }
+    if (userPaused) { pauseEl(); setState(); return false; }
     if (ok) { everPlayed = true; setState('playing'); }
-    else { try { el.pause(); } catch (e) { /* ignore */ } setState('blocked'); }
+    else { pauseEl(); setState('blocked'); }
     return ok;
   }
   function stopFade() {
@@ -74,6 +128,8 @@
   function silence(to, ms, cut) {
     if (!el || (state !== 'playing' && state !== 'hushed')) return Promise.resolve();
     var token = ++silenceToken;
+    wantPlaying = false;
+    clearRecovery();
     setState(to);
     var pauseNow = function () {
       if (token !== silenceToken) return;
@@ -96,12 +152,19 @@
       el = new Audio();
       el.preload = 'auto';
       el.loop = true;
+      el.setAttribute('playsinline', '');
       el.setAttribute('hidden', '');
       el.setAttribute('aria-hidden', 'true');
       el.addEventListener('error', function () {
         if (state === 'missing') return;
+        if (el.src === blobUrl && blobUrl) {
+          blobUrl = '';
+          el.src = src;
+          el.load();
+          return;
+        }
         BDAY.notes.add('musicFailed', { file: src });
-        try { el.pause(); } catch (e) { /* ignore */ }
+        pauseEl();
         setState('missing');
       });
       el.addEventListener('loadedmetadata', function () {
@@ -110,6 +173,31 @@
           BDAY.notes.add('songSync', { seconds: len });
         }
       });
+      el.addEventListener('playing', function () {
+        retries = 0;
+        clearRecovery();
+      });
+      el.addEventListener('pause', function () {
+        if (!wantPlaying || userPaused || BDAY.clock.paused || state !== 'playing' || el.ended) return;
+        if (pauseTimer) clearTimeout(pauseTimer);
+        pauseTimer = setTimeout(function () {
+          pauseTimer = 0;
+          if (el && el.paused) recover('pause');
+        }, 200);
+      });
+      el.addEventListener('ended', function () {
+        if (el.loop && wantPlaying && !userPaused && !BDAY.clock.paused && state === 'playing') recover('ended');
+      });
+      var onLag = function (kind) {
+        if (!wantPlaying || userPaused || BDAY.clock.paused || state !== 'playing') return;
+        if (stallTimer) clearTimeout(stallTimer);
+        stallTimer = setTimeout(function () {
+          stallTimer = 0;
+          if (el && (el.paused || el.readyState < 3)) recover(kind);
+        }, 1200);
+      };
+      el.addEventListener('stalled', function () { onLag('stall'); });
+      el.addEventListener('waiting', function () { onLag('waiting'); });
       el.addEventListener('timeupdate', function () { BDAY.state.song = { state: state, t: songT() }; });
       el.src = src;
       document.body.appendChild(el);
@@ -117,6 +205,7 @@
       if (Math.abs(el.volume - 0.5) > 0.01) BDAY.env.volumeLocked = true;
       el.volume = 1;
       setVol(M().volume);
+      preloadBlob(src);
     } catch (e) {
       BDAY.util.fault('core:audio', e);
       el = null;
@@ -126,11 +215,12 @@
     BDAY.on('visibility', function (d) {
       if (!el || state === 'missing') return;
       if (d.hidden) {
-        wasPlaying = !el.paused;
-        if (wasPlaying) { try { el.pause(); } catch (e) { /* ignore */ } }
+        wasPlaying = !el.paused || wantPlaying;
+        if (wasPlaying) pauseEl();
       } else if (wasPlaying) {
         wasPlaying = false;
         if (!userPaused && (state === 'playing' || state === 'hushed')) {
+          wantPlaying = true;
           playEl(true).then(function (ok) { if (!ok && !userPaused) settle(false); });
         }
       }
@@ -143,7 +233,7 @@
   A.unlock = function (o) {
     var force = !!(o && o.force);
     try {
-      if (el && state !== 'missing' && (!unlocked || force) && el.paused) {
+      if (el && state !== 'missing' && !wantPlaying && (state === 'idle' || state === 'blocked') && (!unlocked || force) && el.paused) {
         el.muted = false;
         var p = el.play();
         el.pause();
@@ -173,6 +263,9 @@
     if (!el || state === 'missing' || userPaused) return Promise.resolve(false);
     silenceToken++;
     stopFade();
+    clearRecovery();
+    retries = 0;
+    wantPlaying = true;
     try {
       var from = +fromSec || 0;
       if (Math.abs((el.currentTime || 0) - from) > 0.05) el.currentTime = from;
@@ -185,6 +278,9 @@
     if (!el || state === 'missing' || userPaused) return Promise.resolve(false);
     silenceToken++;
     stopFade();
+    clearRecovery();
+    retries = 0;
+    wantPlaying = true;
     setVol(level * M().volume);
     return playEl(true).then(settle);
   };
@@ -201,7 +297,7 @@
         el.removeEventListener('canplay', check);
         resolve(ok);
       };
-      tm = setTimeout(function () { fin(!el.seeking && el.readyState >= 3); }, 1000);
+      tm = setTimeout(function () { fin(!el.seeking && el.readyState >= 3); }, 1800);
       el.addEventListener('seeked', check);
       el.addEventListener('canplay', check);
       try { el.currentTime = Math.max(0, +sec || 0); } catch (e) { fin(false); }
@@ -220,7 +316,7 @@
       userPaused = true;
       silenceToken++;
       stopFade();
-      try { el.pause(); } catch (e) { /* ignore */ }
+      pauseEl();
       setState();
       return;
     }
@@ -229,6 +325,9 @@
     if (state === 'hushed') return; // stays silent until the script resumes it
     silenceToken++;
     stopFade();
+    clearRecovery();
+    retries = 0;
+    wantPlaying = true;
     if (state === 'ended') setVol(0.5 * M().volume);
     else if (state !== 'playing') setVol(M().volume);
     playEl(false).then(settle);
@@ -239,8 +338,11 @@
     userPaused = false;
     everPlayed = false;
     wasPlaying = false;
+    retries = 0;
+    pauseEl();
     if (el) {
-      try { el.pause(); el.currentTime = 0; } catch (e) { /* ignore */ }
+      if (blobUrl && el.src !== blobUrl) swapBlob(null);
+      try { el.currentTime = 0; } catch (e) { /* ignore */ }
       setVol(M().volume);
     }
     setState(state === 'missing' ? 'missing' : 'idle');
