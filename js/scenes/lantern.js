@@ -2,9 +2,69 @@
    sky lantern carry it up into the night sky before cutting the cake. */
 (function (BDAY) {
   'use strict';
-  var C = null, stage = null, sky = null, beacon = null, craft = null, wishEl = null;
+  var C = null, rootEl = null, stage = null, sky = null, beacon = null, craft = null, wishEl = null;
   var noteEl = null, formEl = null, inputEl = null, releaseBtn = null, cakeBtn = null;
-  var released = false;
+  var released = false, baselineH = 0, kbdPollers = [];
+
+  function clearKbdPollers() {
+    for (var i = 0; i < kbdPollers.length; i++) clearTimeout(kbdPollers[i]);
+    kbdPollers = [];
+  }
+
+  function setKbd(liftPx, open) {
+    var val = Math.max(0, Math.round(liftPx)) + 'px';
+    if (rootEl) {
+      rootEl.style.setProperty('--lantern-kbd', val);
+      rootEl.classList.toggle('is-kbd', !!open);
+    }
+    if (C && C.ui) {
+      C.ui.style.setProperty('--lantern-kbd', val);
+      C.ui.classList.toggle('is-kbd', !!open);
+    }
+  }
+
+  function updateKbd() {
+    if (!C || !C.isCurrent() || released) {
+      setKbd(0, false);
+      return;
+    }
+    var focused = document.activeElement === inputEl;
+    var winH = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (!focused && winH > baselineH) baselineH = winH;
+
+    var vv = window.visualViewport;
+    var lift = 0;
+    var layoutResized = false;
+    if (vv) {
+      var layoutH = document.documentElement.clientHeight || winH;
+      lift = Math.max(0, layoutH - (vv.offsetTop + vv.height));
+      if (baselineH && vv.height < baselineH - 90 && lift < 40) {
+        layoutResized = true;
+      }
+    } else if (focused && baselineH && winH < baselineH - 90) {
+      layoutResized = true;
+    }
+
+    var isOpen = focused && (lift > 60 || layoutResized);
+    var adjustedLift = isOpen && lift > 60 ? lift + 6 : 0;
+    setKbd(adjustedLift, isOpen);
+  }
+
+  function scheduleKbdSync() {
+    clearKbdPollers();
+    updateKbd();
+    [60, 180, 360].forEach(function (ms) {
+      kbdPollers.push(setTimeout(updateKbd, ms));
+    });
+  }
+
+  function closeKbd() {
+    clearKbdPollers();
+    if (inputEl && document.activeElement === inputEl) {
+      try { inputEl.blur(); } catch (e) { /* ignore */ }
+    }
+    setKbd(0, false);
+  }
 
   function U() { return BDAY.util; }
   function still(el) {
@@ -94,6 +154,7 @@
     }
 
     released = true;
+    closeKbd();
     ctx.phase('rising');
     syncWish();
     BDAY.ui.hide(formEl);
@@ -128,6 +189,7 @@
   function mount(root, ctx) {
     var el = U().el, ui = BDAY.ui;
     C = ctx;
+    rootEl = root;
 
     sky = el('div', { class: 'lantern-sky', 'aria-hidden': 'true' });
     buildStars(el);
@@ -150,6 +212,7 @@
       class: 'lantern-input',
       maxlength: '80',
       autocomplete: 'off',
+      enterkeyhint: 'send',
       placeholder: BDAY.t('lantern.placeholder') || 'Type your wish here...',
       'aria-label': BDAY.t('lantern.inputAria') || 'Write your wish for the lantern'
     });
@@ -159,6 +222,17 @@
 
     [noteEl, formEl, releaseBtn, cakeBtn].forEach(function (n) { ctx.dock.appendChild(n); });
 
+    ctx.listen(formEl, 'pointerdown', function (e) {
+      if (e.target === formEl && inputEl) {
+        try { inputEl.focus(); } catch (err) { /* ignore */ }
+      }
+    });
+    ctx.listen(inputEl, 'focus', scheduleKbdSync);
+    ctx.listen(inputEl, 'blur', function () {
+      clearKbdPollers();
+      setKbd(0, false);
+      try { window.scrollTo(0, 0); } catch (err) { /* ignore */ }
+    });
     ctx.listen(inputEl, 'input', syncWish);
     ctx.listen(inputEl, 'keydown', function (e) {
       if (e.key === 'Enter') {
@@ -172,6 +246,14 @@
 
   function enter(ctx) {
     released = false;
+    baselineH = window.innerHeight || document.documentElement.clientHeight || 0;
+    clearKbdPollers();
+    setKbd(0, false);
+    if (window.visualViewport) {
+      ctx.on(window.visualViewport, 'resize', updateKbd);
+      ctx.on(window.visualViewport, 'scroll', updateKbd);
+    }
+    ctx.on(window, 'resize', updateKbd);
     still(stage);
     still(ctx.dock);
     stage.style.opacity = '';
@@ -197,6 +279,7 @@
   }
 
   function exit(ctx) {
+    closeKbd();
     var o = { ms: ctx.reduced ? 200 : 300, easing: U().EASE.out, fill: 'forwards', reduced: 'run' };
     return Promise.all([
       U().animate(stage, [{ opacity: 1 }, { opacity: 0 }], o),
@@ -206,8 +289,9 @@
 
   function reset(ctx) {
     released = false;
+    closeKbd();
     still(stage);
-    still(ctx.dock);
+    still(ctx && ctx.dock);
     if (stage) stage.style.opacity = '';
     if (ctx && ctx.dock) ctx.dock.style.opacity = '';
     if (craft) craft.classList.remove('is-lit', 'is-rising', 'is-gone');
