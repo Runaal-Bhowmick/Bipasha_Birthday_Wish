@@ -2,9 +2,10 @@
    Scenes, transitions (dip / cut / recede), the slate, error isolation and the failsafe tape. */
 (function (BDAY) {
   'use strict';
-  var SCENES = ['dark', 'record', 'calendar', 'projector', 'lantern', 'cake', 'peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift'];
+  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'lantern', 'cake', 'peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift', 'ending'];
   var ENTRY = {
-    dark: { action: 'replay', label: 'curtain.replay', via: 'dip' },
+    headphones: { action: 'replay', label: 'curtain.replay', via: 'dip' },
+    dark: { action: 'enter-room', label: 'headphones.ready', via: 'dip' },
     record: { action: 'play-record', label: 'dark.playRecord', via: 'dip' },
     calendar: { action: 'open-calendar', label: 'record.toCalendar', via: 'dip' },
     projector: { action: 'projector-on', label: 'calendar.celebrate', via: 'dip' },
@@ -16,15 +17,18 @@
     curtain: { action: 'lights-off', label: 'river.lightsOff', via: 'cut' },
     fog: { action: 'open-fog', label: 'curtain.toFog', via: 'dip' },
     sleigh: { action: 'open-sleigh', label: 'fog.toGift', via: 'dip' },
-    gift: { action: 'to-gift', label: 'sleigh.toGift', via: 'dip' }
+    gift: { action: 'to-gift', label: 'sleigh.toGift', via: 'dip' },
+    ending: { action: 'finish-show', label: 'gift.toEnding', via: 'dip' }
   };
-  var PHASES = { dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'],
+  var PHASES = { headphones: ['waiting', 'ready'],
+    dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'],
     calendar: ['opening', 'flipping', 'december', 'birthday'],
     projector: ['slide-0'], lantern: ['typing', 'rising', 'sky'],
     cake: ['unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
     peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'],
     river: ['floating'], curtain: ['fading', 'ghost'], fog: ['fogged', 'clearing'],
-    sleigh: ['crossing', 'dropping', 'landed'], gift: ['closed', 'opening', 'opened'] };
+    sleigh: ['crossing', 'dropping', 'landed'], gift: ['closed', 'opening', 'opened'],
+    ending: ['glowing', 'settled'] };
   var KEYS = { projector: { next: 'next-photo', prev: 'prev-photo' }, card: { next: 'next-card', prev: 'prev-card', space: 'next-card' } };
   var defs = {}, placeholders = {}, ctxs = {}, shots = {}, cur = null, curPhase = null, running = null, isBusy = false;
   var started = false, crashId = null, stageEl = null, uiLayerEl = null;
@@ -61,8 +65,7 @@
       var e = entryOf(SCENES[j]);
       return { action: e.action, label: e.label, to: SCENES[j], via: e.via };
     }
-    var d = entryOf('dark'); // after the curtain: from the top
-    return { action: d.action, label: d.label, to: 'dark', via: d.via };
+    return { action: 'replay', label: 'curtain.replay', to: 'dark', via: 'dip' };
   }
   function setPhase(name) {
     curPhase = name;
@@ -332,7 +335,7 @@
       setBusy(true);
       var exitP = from ? leave(from, 'cake', 'dip') : Promise.resolve();
       await BDAY.room.dim(true);
-      resetAll(['peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift'], 'relight');
+      resetAll(['peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift', 'ending'], 'relight');
       BDAY.fx.clear();
       BDAY.audio.hush(0);
       BDAY.emit('reset', { kind: 'relight' });
@@ -355,8 +358,8 @@
     if (started) return running || Promise.resolve();
     started = true;
     var target = BDAY.params.scene;
-    if (!target) return goTo('dark', { via: 'cut' });
-    if (SCENES.indexOf(target) < 0) target = 'dark';
+    if (!target) return goTo('headphones', { via: 'cut' });
+    if (SCENES.indexOf(target) < 0) target = 'headphones';
     var pilot = target === 'peak', id = nextAvailable(pilot ? 'cake' : target);
     SCENES.slice(0, SCENES.indexOf(id)).forEach(function (s) {
       var d = def(s);

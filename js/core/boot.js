@@ -56,14 +56,15 @@
     var calCaps = c.ui && c.ui.calendar && Array.isArray(c.ui.calendar.captions) ? c.ui.calendar.captions.join(' ') : '';
     var blessings = c.ui && c.ui.river && Array.isArray(c.ui.river.blessings) ? c.ui.river.blessings.join(' ') : '';
     var hand = c.lines.join(' ') + ' ' + calCaps + ' ' + blessings + ' ' + c.photos.map(function (p) { return p.caption; }).join(' ') + ' ' +
-      words(['dark.cordLabel', 'dark.playRecord', 'record.toCalendar', 'record.projectorOn', 'calendar.celebrate',
+      words(['headphones.title', 'headphones.volumeLevel', 'headphones.ready',
+        'dark.cordLabel', 'dark.playRecord', 'record.toCalendar', 'record.projectorOn', 'calendar.celebrate',
         'calendar.mondayJoke', 'calendar.birthday', 'fog.toProjector',
         'projector.next', 'projector.toLantern',
         'projector.bringCake', 'lantern.release', 'lantern.bringCake', 'cake.strike',
         'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.toRiver', 'card.lightsOff', 'card.readAll',
         'river.lightsOff', 'curtain.toFog', 'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
         'fog.toGift', 'sleigh.label', 'mascot.say', 'mascot.blush', 'mascot.dance', 'mascot.cheer',
-        'gift.open', 'gift.play', 'letter.save', 'letter.heading']);
+        'gift.open', 'gift.play', 'gift.toEnding', 'ending.line1', 'ending.line2', 'letter.save', 'letter.heading']);
     var script = [c.name, c.nickname, c.from].join(' ');
     return [
       { spec: '400 100px "Bungee Hairline"', text: (c.lights || '') + 'H', family: 'Bungee Hairline' },
@@ -71,7 +72,7 @@
       { spec: '700 1em "Courier Prime"', text: script, family: 'Courier Prime' },
       { spec: 'italic 400 1em "Courier Prime"', text: script, family: 'Courier Prime' },
       { spec: '700 1em "Shantell Sans"', text: hand, family: 'Shantell Sans' },
-      { spec: '400 1em "Shrikhand"', text: words(['peak.title', 'curtain.title']), family: 'Shrikhand' }
+      { spec: '400 1em "Shrikhand"', text: words(['peak.title', 'curtain.title', 'ending.title']), family: 'Shrikhand' }
     ];
   }
   async function panels() {

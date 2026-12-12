@@ -296,7 +296,7 @@
 
   BDAY.scene('dark', {
     phases: ['ready', 'locked', 'lighting', 'lit'],
-    entry: { action: 'replay', label: 'curtain.replay', via: 'dip' },
+    entry: { action: 'enter-room', label: 'headphones.ready', via: 'dip' },
     mount: function (root, ctx) {
       var el = U().el;
       R.slug = el('p', { class: 'slugline' });

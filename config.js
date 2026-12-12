@@ -20,10 +20,10 @@ window.BDAY_CONFIG = {
 
   /* ---------- 1. Who it's for --------------------------------------------- */
   name: "Bipasha",       // her name, the way you'd write it in a sentence
-  nickname: "Baby",      // what you call her. "" = use her name instead
+  nickname: "Bipasha",   // what you call her. "" = use her name instead
   lights: "",            // what the sign spells at the big moment.
                          // "" = her name. Up to 20 letters; spaces allowed.
-                         // Examples: "BAABYY", "HBD BABY". Two words can wrap to two lines.
+                         // Examples: "BIPASHA", "HBD BIPASHA". Two words can wrap to two lines.
   portrait: "assets/images/person.png",   // her picture for the "Starring" slide. "" = none
 
   /* ---------- 2. Who it's from -------------------------------------------- */
@@ -77,69 +77,7 @@ window.BDAY_CONFIG = {
   // Up to 5 lines fit on a card; a longer card is split into smaller cards for you.
   // No empty lines at all? Then the lines are grouped into cards of about 3.
   // Every word is shown exactly as you type it.
-  message: `
-Today is...
-as beautiful as other days
-
-but you realize
-another year has gone
-in a blink of the eyes
-
-however
-Do you know..?
-today is just special
-so special to you
-
-that's why
-Let's make it...
-the best celebration ever
-
-and let me share...
-a piece of happiness to you
-I made all this...
-as a birthday present to you
-
-I'm glad we met on zzz
-thanks for the friendship we made
-thanks for everything
-
-I wish you all the best
-May your life be at ease
-May all your wishes come true
-
-Remember
-your ambitions
-you live as a free bird...
-flying in the blue sky
-
-Now things are different...
-real story of your life
-is just about to begin
-indeed..
-
-but...
-don't worry
-
-because...
-God has your back
-
-and
-this year will be better
-and I hope
-you'll find...
-happiness along the way
-
-keep your spirit up
-enjoy every single moment...
-that you experience today
-
-fill it with your most beautiful smile
-and make it the best memory..
-
-lastly...
-I'd like to wish you one more time
-a very happy birthday babyy ❤️
-`,
+  message: ``,
 
   /* ---------- 8. Analytics (optional) -------------------------------------- */
   googleAnalyticsId: "G-8SQ2H9J48M",   // "" = no tracking script is loaded at all
@@ -167,6 +105,14 @@ a very happy birthday babyy ❤️
       manyDays: "{n} DAYS",                               // 2 DAYS 03:14:09
       hint: "(Leave this open. It starts by itself.)",
       timerLabel: "Time left until midnight"              // read aloud by screen readers
+    },
+    headphones: {                                         // pre-show: headphones & 50% volume check
+      kicker: "Before we begin",
+      title: "Put on your headphones or earphones",
+      volumeLabel: "Volume",
+      volumeLevel: "Keep volume around 50%",
+      note: "(Music, soft crackles & little details sound best that way.)",
+      ready: "I’m ready"
     },
     dark: {                                               // scene 1: the dark room
       slug: "INT. A DARK ROOM — {time}",
@@ -297,14 +243,24 @@ a very happy birthday babyy ❤️
         "Bright skies all year"
       ]
     },
-    gift: {                                               // scene 8: the gift (last scene)
+    gift: {                                               // gift scene: unwrap & play
       closedNote: "(Go on. Open it.)",
       open: "Open your gift",
       openAria: "Tap to open your gift",
       openedNote: "(This one’s for you, {name}.)",
       play: "Play",
+      toEnding: "One last thing",
       playMissing: "(Add giftVideo or giftLink in config.js)",
       closeVideo: "Close"
+    },
+    ending: {                                             // final scene: after the gift
+      kicker: "THE END · UNTIL NEXT YEAR",
+      title: "Happy birthday, {name}.",
+      line1: "Every song, lantern, photo and wish in here was made just to see you smile.",
+      line2: "May this year bring you gentle mornings, loud laughs and everything your heart hopes for.",
+      signoff: "Always cheering for you — {from}",
+      signoffNoName: "Wishing you the brightest year ahead.",
+      stamp: "Celebrated on {date} · {time}"
     },
     letter: {                                             // the whole message on one page
       heading: "For {nickname}",

@@ -3,7 +3,7 @@
    Surprise/Tape theme with an inline SVG gift box, FX burst, and masking-tape controls. */
 (function (BDAY) {
   'use strict';
-  var C = null, stage = null, curtains = null, boxBtn = null, noteEl = null, openBtn = null, playBtn = null, replayBtn = null, relightBtn = null;
+  var C = null, stage = null, curtains = null, boxBtn = null, noteEl = null, openBtn = null, playBtn = null, toEndBtn = null;
   var opened = false, opening = false, fxHandle = null, videoSession = null;
 
   function U() { return BDAY.util; }
@@ -315,8 +315,7 @@
       BDAY.ui.hide(openBtn);
       if (BDAY.ui.text(noteEl, 'gift.openedNote', null, { say: true })) BDAY.ui.show(noteEl);
       try { playBtn.focus({ preventScroll: true }); } catch (e) { try { playBtn.focus(); } catch (e2) { /* ignore */ } }
-      BDAY.ui.show(replayBtn);
-      BDAY.ui.show(relightBtn);
+      BDAY.ui.show(toEndBtn);
     });
   }
 
@@ -344,13 +343,10 @@
 
     noteEl = el('p', { class: 'note', hidden: true });
     openBtn = ui.tape('gift.open', 'open-gift');
-    replayBtn = ui.tape('curtain.replay', 'replay', { variant: 'gaffer' });
-    relightBtn = ui.ghost('curtain.relight', 'relight');
+    toEndBtn = ui.tape('gift.toEnding', 'finish-show', { variant: 'gaffer' });
 
     var acts = el('div', { class: 'gift-acts' },
-      el('div', { class: 'dock__row' }, openBtn),
-      replayBtn,
-      relightBtn
+      el('div', { class: 'dock__row' }, openBtn, toEndBtn)
     );
     ctx.dock.appendChild(noteEl);
     ctx.dock.appendChild(acts);
@@ -366,8 +362,7 @@
       }
     });
     BDAY.ui.onAction('close-gift-video', function () { BDAY.ui.overlay.close(); });
-    ctx.action('replay', function () { BDAY.director.replay(); });
-    ctx.action('relight', function () { BDAY.director.relight(); });
+    ctx.action('finish-show', function () { ctx.next(); });
   }
 
   function enter(ctx) {
@@ -386,7 +381,7 @@
     curtains.classList.remove('is-open');
     void curtains.offsetWidth;
 
-    [noteEl, openBtn, playBtn, replayBtn, relightBtn].forEach(function (b) { if (b) b.setAttribute('hidden', ''); });
+    [noteEl, openBtn, playBtn, toEndBtn].forEach(function (b) { if (b) b.setAttribute('hidden', ''); });
 
     placeSpot();
     BDAY.room.cue('spot', { ms: ctx.reduced ? 200 : 900 });
@@ -431,7 +426,7 @@
     }
     if (playBtn) playBtn.classList.remove('is-popped');
     if (curtains) curtains.classList.remove('is-open');
-    [noteEl, openBtn, playBtn, replayBtn, relightBtn].forEach(function (n) { if (n) n.setAttribute('hidden', ''); });
+    [noteEl, openBtn, playBtn, toEndBtn].forEach(function (n) { if (n) n.setAttribute('hidden', ''); });
   }
 
   BDAY.scene('gift', {
