@@ -206,7 +206,7 @@
   .gift-cinema__frame,.gift-cinema__video{transition:opacity calc(200ms * var(--t-scale)) linear}
 }
 
-/* ---- fullscreen rotating gift video cinema overlay ---- */
+/* ---- fullscreen gift video cinema overlay ---- */
 .overlay.overlay--video{
   padding:0;overflow:hidden;background:#05060d;
 }
@@ -216,19 +216,13 @@
 .gift-cinema__frame{
   position:absolute;left:50%;top:50%;width:100%;height:100%;
   display:grid;place-items:center;
-  opacity:0;transform:translate(-50%, -50%) rotate(0deg) scale(.92);
+  opacity:0;transform:translate(-50%, -50%) scale(.92);
   transition:transform calc(650ms * var(--t-scale)) var(--ease-inout),
-    width calc(650ms * var(--t-scale)) var(--ease-inout),
-    height calc(650ms * var(--t-scale)) var(--ease-inout),
     opacity calc(450ms * var(--t-scale)) var(--ease-out);
   will-change:transform;
 }
 .gift-cinema.is-entered .gift-cinema__frame{
-  opacity:1;transform:translate(-50%, -50%) rotate(0deg) scale(1);
-}
-.gift-cinema.is-rotated .gift-cinema__frame{
-  width:100vh;width:100dvh;height:100vw;
-  transform:translate(-50%, -50%) rotate(90deg) scale(1);
+  opacity:1;transform:translate(-50%, -50%) scale(1);
 }
 .gift-cinema__video{
   display:block;width:100%;height:100%;object-fit:contain;background:#000;

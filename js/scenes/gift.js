@@ -158,7 +158,6 @@
     if (s.playTm) clearTimeout(s.playTm);
     if (s.volRaf) cancelAnimationFrame(s.volRaf);
     if (s.offFs) s.offFs();
-    if (s.offResize) s.offResize();
     if (s.offOv) s.offOv();
     if (s.video) {
       try { s.video.pause(); s.video.removeAttribute('src'); s.video.load(); } catch (e) { /* ignore */ }
@@ -166,9 +165,6 @@
     try {
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
       else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
-    } catch (e) { /* ignore */ }
-    try {
-      if (screen.orientation && typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
     } catch (e) { /* ignore */ }
   }
 
@@ -178,7 +174,7 @@
     cleanupVideo();
     if (BDAY.audio.state() === 'playing') BDAY.audio.hush(600);
 
-    var s = videoSession = { video: null, playTm: 0, volRaf: 0, offFs: null, offResize: null, offOv: null, enteredFs: false };
+    var s = videoSession = { video: null, playTm: 0, volRaf: 0, offFs: null, offOv: null, enteredFs: false };
     var rd = !!(ctx && ctx.reduced);
     var sc = BDAY.clock ? BDAY.clock.scale : 1;
 
@@ -219,37 +215,10 @@
           else if (ov.webkitRequestFullscreen) ov.webkitRequestFullscreen();
         } catch (e) { /* ignore */ }
 
-        var applyRotate = function (force) {
-          if (videoSession !== s) return;
-          if (force && window.innerHeight > window.innerWidth) cinema.classList.add('is-rotated');
-          else cinema.classList.remove('is-rotated');
-        };
-
-        /* animate entrance and rotate to landscape on portrait phones */
         requestAnimationFrame(function () {
           if (videoSession !== s) return;
           cinema.classList.add('is-entered');
-          if (window.innerHeight > window.innerWidth) {
-            var ori = screen.orientation;
-            if (ori && typeof ori.lock === 'function') {
-              try {
-                Promise.resolve(ori.lock('landscape')).then(function () {
-                  if (ori.type && ori.type.indexOf('portrait') >= 0) applyRotate(true);
-                }, function () {
-                  applyRotate(true);
-                });
-              } catch (e) { applyRotate(true); }
-            } else {
-              applyRotate(true);
-            }
-          }
         });
-
-        var onResize = function () {
-          if (window.innerWidth >= window.innerHeight) cinema.classList.remove('is-rotated');
-        };
-        window.addEventListener('resize', onResize);
-        s.offResize = function () { window.removeEventListener('resize', onResize); };
 
         var onFs = function () {
           var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -267,8 +236,8 @@
           if (!d || d.name !== 'gift-video') cleanupVideo();
         });
 
-        /* after rotation/fullscreen settles, slowly fade in and start the video */
-        var waitMs = Math.round((rd ? 180 : 720) * sc);
+        /* after fullscreen settles, slowly fade in and start the video */
+        var waitMs = Math.round((rd ? 180 : 520) * sc);
         s.playTm = setTimeout(function () {
           s.playTm = 0;
           if (videoSession !== s) return;
