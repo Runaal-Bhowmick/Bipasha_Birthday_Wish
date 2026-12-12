@@ -6,7 +6,40 @@
 
   var U = function () { return BDAY.util; };
   var stage = null, kickerEl = null, titleEl = null, volLabelEl = null;
-  var volCopyEl = null, noteEl = null, readyBtn = null;
+  var volCopyEl = null, noteEl = null, fsBtn = null, readyBtn = null;
+
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+  }
+
+  function requestFull() {
+    var d = document.documentElement;
+    if (!d || isFullscreen()) return;
+    try {
+      if (d.requestFullscreen) {
+        var p = d.requestFullscreen({ navigationUI: 'hide' });
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {
+            try { d.requestFullscreen().catch(function () {}); } catch (e) { /* ignore */ }
+          });
+        }
+      } else if (d.webkitRequestFullscreen) {
+        d.webkitRequestFullscreen();
+      } else if (d.mozRequestFullScreen) {
+        d.mozRequestFullScreen();
+      } else if (d.msRequestFullscreen) {
+        d.msRequestFullscreen();
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function syncFsBtn() {
+    if (!fsBtn) return;
+    var active = isFullscreen();
+    BDAY.ui.label(fsBtn, active ? 'headphones.fullscreenOn' : 'headphones.fullscreen');
+    fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    fsBtn.classList.toggle('is-active', active);
+  }
 
   var HEADPHONES_SVG =
     '<svg class="hp-svg" viewBox="0 0 160 160" aria-hidden="true" focusable="false">' +
@@ -73,10 +106,17 @@
     stage = el('div', { class: 'hp-stage' }, kickerEl, emblem, titleEl, volCard, noteEl);
     root.appendChild(stage);
 
+    fsBtn = ui.tape('headphones.fullscreen', 'enter-fullscreen', { variant: 'gaffer' });
+    fsBtn.classList.add('hp-fs');
     readyBtn = ui.tape('headphones.ready', 'enter-room');
+    ui.hide(fsBtn, { instant: true });
     ui.hide(readyBtn, { instant: true });
-    ctx.dock.appendChild(readyBtn);
+    ctx.dock.appendChild(el('div', { class: 'dock__row' }, fsBtn, readyBtn));
 
+    ctx.action('enter-fullscreen', function () {
+      BDAY.sfx.play('click', { gain: 0.4 });
+      requestFull();
+    });
     ctx.action('enter-room', function () {
       ctx.phase('ready');
       BDAY.sfx.play('click', { gain: 0.45 });
@@ -99,15 +139,20 @@
     BDAY.ui.text(volLabelEl, 'headphones.volumeLabel');
     BDAY.ui.text(volCopyEl, 'headphones.volumeLevel');
     BDAY.ui.text(noteEl, 'headphones.note');
+    syncFsBtn();
+    ctx.on(document, 'fullscreenchange', syncFsBtn);
+    ctx.on(document, 'webkitfullscreenchange', syncFsBtn);
 
     U().animate(stage, [
       { opacity: 0, transform: 'translateY(10px)' },
       { opacity: 1, transform: 'translateY(0)' }
     ], { ms: ctx.reduced ? 200 : 520, easing: U().EASE.out, fill: 'forwards', reduced: 'run' });
 
+    BDAY.ui.hide(fsBtn, { instant: true });
     BDAY.ui.hide(readyBtn, { instant: true });
     ctx.at(ctx.reduced ? 120 : 420, function () {
-      BDAY.ui.show(readyBtn, { focus: true });
+      BDAY.ui.show(fsBtn, { focus: true });
+      BDAY.ui.show(readyBtn);
     });
   }
 
@@ -127,6 +172,7 @@
       stage.style.transform = '';
     }
     if (ctx && ctx.dock) ctx.dock.style.opacity = '';
+    if (fsBtn) BDAY.ui.hide(fsBtn, { instant: true });
     if (readyBtn) BDAY.ui.hide(readyBtn, { instant: true });
   }
 

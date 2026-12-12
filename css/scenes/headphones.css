@@ -158,6 +158,11 @@
   text-wrap: balance;
 }
 
+.scene-ui--headphones .hp-fs.is-active {
+  color: var(--c-tungsten);
+  opacity: 0.92;
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   .scene--headphones {
     right: 40%;

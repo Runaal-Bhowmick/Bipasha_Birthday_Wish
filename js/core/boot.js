@@ -56,7 +56,7 @@
     var calCaps = c.ui && c.ui.calendar && Array.isArray(c.ui.calendar.captions) ? c.ui.calendar.captions.join(' ') : '';
     var blessings = c.ui && c.ui.river && Array.isArray(c.ui.river.blessings) ? c.ui.river.blessings.join(' ') : '';
     var hand = c.lines.join(' ') + ' ' + calCaps + ' ' + blessings + ' ' + c.photos.map(function (p) { return p.caption; }).join(' ') + ' ' +
-      words(['headphones.title', 'headphones.volumeLevel', 'headphones.ready',
+      words(['headphones.title', 'headphones.volumeLevel', 'headphones.fullscreen', 'headphones.fullscreenOn', 'headphones.ready',
         'dark.cordLabel', 'dark.playRecord', 'record.toCalendar', 'record.projectorOn', 'calendar.celebrate',
         'calendar.mondayJoke', 'calendar.birthday', 'fog.toProjector',
         'projector.next', 'projector.toLantern',

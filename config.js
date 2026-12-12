@@ -113,6 +113,8 @@ window.BDAY_CONFIG = {
       volumeLabel: "Volume",
       volumeLevel: "Keep volume around 50%",
       note: "(Music, soft crackles & little details sound best that way.)",
+      fullscreen: "Enter full screen",
+      fullscreenOn: "Full screen on ✓",
       ready: "I’m ready"
     },
     dark: {                                               // scene 1: the dark room

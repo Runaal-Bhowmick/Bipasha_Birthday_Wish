@@ -158,14 +158,17 @@
     if (s.playTm) clearTimeout(s.playTm);
     if (s.volRaf) cancelAnimationFrame(s.volRaf);
     if (s.offFs) s.offFs();
+    if (s.offEnded) s.offEnded();
     if (s.offOv) s.offOv();
     if (s.video) {
       try { s.video.pause(); s.video.removeAttribute('src'); s.video.load(); } catch (e) { /* ignore */ }
     }
-    try {
-      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
-    } catch (e) { /* ignore */ }
+    if (s.ownFs) {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } catch (e) { /* ignore */ }
+    }
   }
 
   function openVideo(ctx) {
@@ -174,7 +177,11 @@
     cleanupVideo();
     if (BDAY.audio.state() === 'playing') BDAY.audio.hush(600);
 
-    var s = videoSession = { video: null, playTm: 0, volRaf: 0, offFs: null, offOv: null, enteredFs: false };
+    var alreadyFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    var s = videoSession = {
+      video: null, playTm: 0, volRaf: 0, offFs: null, offEnded: null, offOv: null,
+      enteredFs: false, ownFs: !alreadyFs, goEnding: false
+    };
     var rd = !!(ctx && ctx.reduced);
     var sc = BDAY.clock ? BDAY.clock.scale : 1;
 
@@ -209,11 +216,13 @@
           if (up && up.catch) up.catch(function () {});
         } catch (e) { /* ignore */ }
 
-        /* enter native fullscreen if supported */
-        try {
-          if (ov.requestFullscreen) ov.requestFullscreen().catch(function () {});
-          else if (ov.webkitRequestFullscreen) ov.webkitRequestFullscreen();
-        } catch (e) { /* ignore */ }
+        /* enter native fullscreen only if the site isn't already fullscreen */
+        if (s.ownFs) {
+          try {
+            if (ov.requestFullscreen) ov.requestFullscreen().catch(function () {});
+            else if (ov.webkitRequestFullscreen) ov.webkitRequestFullscreen();
+          } catch (e) { /* ignore */ }
+        }
 
         requestAnimationFrame(function () {
           if (videoSession !== s) return;
@@ -221,6 +230,7 @@
         });
 
         var onFs = function () {
+          if (!s.ownFs) return;
           var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
           if (active) s.enteredFs = true;
           else if (s.enteredFs && BDAY.ui.overlay.current() === 'gift-video') BDAY.ui.overlay.close();
@@ -232,8 +242,24 @@
           document.removeEventListener('webkitfullscreenchange', onFs);
         };
 
+        var onEnded = function () {
+          if (videoSession !== s) return;
+          s.goEnding = true;
+          BDAY.ui.overlay.close();
+        };
+        video.addEventListener('ended', onEnded);
+        s.offEnded = function () { video.removeEventListener('ended', onEnded); };
+
         s.offOv = BDAY.on('overlay', function (d) {
-          if (!d || d.name !== 'gift-video') cleanupVideo();
+          if (!d || d.name !== 'gift-video') {
+            var shouldAdvance = s.goEnding;
+            cleanupVideo();
+            if (shouldAdvance && ctx.isCurrent()) {
+              ctx.after(120, function () {
+                if (ctx.isCurrent()) ctx.next({ trigger: 'gift-video-ended' });
+              });
+            }
+          }
         });
 
         /* after fullscreen settles, slowly fade in and start the video */
