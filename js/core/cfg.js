@@ -198,6 +198,10 @@
     out.fogPhoto = safe(function () { return str(r.fogPhoto).trim(); }, '');
     out.music = safe(function () { return music(r.music, p); }, music({}, {}));
     var msg = safe(function () { return message(r.message, p.lines); }, { lines: [], cards: [] });
+    if (!msg.cards.length && p.lines == null && r.blankCards > 0) {
+      var bc = Math.min(24, Math.max(0, Math.floor(+r.blankCards || 0)));
+      for (var bi = 0; bi < bc; bi++) msg.cards.push([]);
+    }
     out.lines = msg.lines;
     out.cards = msg.cards;
     out.analyticsId = safe(function () {

@@ -194,12 +194,12 @@
     BDAY.ui.say((label ? label + '\n' : '') + lines.join('\n'));
   }
   function controls(focusPrimary) {
-    var last = k >= total();
+    var last = k >= total(), hasLetter = !!(BDAY.cfg.lines && BDAY.cfg.lines.length);
     deck.classList.toggle('card-at-end', last);
     if (BDAY.ui.fill(counter, 'card.counter', vars(k), { n: 'b' })) BDAY.ui.show(counter);
     if (last) {
       BDAY.ui.show(off, { focus: focusPrimary || next.contains(document.activeElement) });
-      BDAY.ui.show(read);
+      if (hasLetter) BDAY.ui.show(read); else conceal(read, off);
       conceal(next, off);
     } else {
       BDAY.ui.show(next, { focus: focusPrimary || off.contains(document.activeElement) || read.contains(document.activeElement) });
