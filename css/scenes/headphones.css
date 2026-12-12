@@ -5,7 +5,7 @@
 .scene--headphones {
   display: grid;
   place-items: center;
-  padding: calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-3)) var(--gutter) calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--sp-4));
+  padding: calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-2)) var(--gutter) calc(var(--dock-h) * 0.72 + env(safe-area-inset-bottom) + var(--sp-2));
   background: radial-gradient(
     ellipse 72% 58% at 50% 44%,
     rgba(var(--rgb-tungsten), 0.11),
@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--sp-3);
+  gap: clamp(8px, 1.8vh, 14px);
   width: min(100%, 400px);
   text-align: center;
   opacity: 0;
@@ -36,8 +36,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: clamp(132px, 34vw, 176px);
-  height: clamp(132px, 34vw, 176px);
+  width: clamp(98px, 24vw, 138px);
+  height: clamp(98px, 24vw, 138px);
 }
 
 .hp-halo {
@@ -158,9 +158,36 @@
   text-wrap: balance;
 }
 
-.scene-ui--headphones .hp-fs.is-active {
-  color: var(--c-tungsten);
-  opacity: 0.92;
+.hp-fs-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.hp-fs-req {
+  margin: 0;
+  max-width: 30ch;
+  font: 700 clamp(0.88rem, 2.7vw, 0.98rem)/1.35 var(--font-hand);
+  font-variation-settings: var(--hand-axes);
+  color: var(--c-wick);
+  text-wrap: balance;
+}
+
+.scene--headphones .hp-fs.is-active {
+  opacity: 0.78;
+}
+
+@media (max-height: 700px) {
+  .hp-emblem {
+    width: 90px;
+    height: 90px;
+  }
+  .hp-vol {
+    padding: 9px 14px 10px;
+    gap: 6px;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {

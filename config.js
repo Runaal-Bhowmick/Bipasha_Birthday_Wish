@@ -112,6 +112,8 @@ window.BDAY_CONFIG = {
       title: "Put on your headphones or earphones",
       volumeLabel: "Volume",
       volumeLevel: "Keep volume around 50%",
+      fullscreenReq: "Full screen mode is required for a good experience.",
+      fullscreenWait: "(Tap “Enter full screen” above to continue.)",
       note: "(Music, soft crackles & little details sound best that way.)",
       fullscreen: "Enter full screen",
       fullscreenOn: "Full screen on ✓",

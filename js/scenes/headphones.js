@@ -6,39 +6,81 @@
 
   var U = function () { return BDAY.util; };
   var stage = null, kickerEl = null, titleEl = null, volLabelEl = null;
-  var volCopyEl = null, noteEl = null, fsBtn = null, readyBtn = null;
+  var volCopyEl = null, fsReqEl = null, noteEl = null, fsBtn = null, waitEl = null, readyBtn = null;
+  var unlocked = false;
 
   function isFullscreen() {
     return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
   }
 
-  function requestFull() {
+  function revealReady() {
+    if (!unlocked) return;
+    if (waitEl) BDAY.ui.hide(waitEl, { instant: true });
+    if (readyBtn && readyBtn.hasAttribute('hidden')) {
+      BDAY.ui.show(readyBtn, { focus: true });
+    }
+  }
+
+  function syncFsState() {
+    var active = isFullscreen();
+    if (active) unlocked = true;
+    if (fsBtn) {
+      BDAY.ui.label(fsBtn, active ? 'headphones.fullscreenOn' : 'headphones.fullscreen');
+      fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      fsBtn.classList.toggle('is-active', active);
+      if (active) fsBtn.setAttribute('aria-disabled', 'true');
+      else fsBtn.removeAttribute('aria-disabled');
+    }
+    if (unlocked) {
+      revealReady();
+    } else {
+      if (readyBtn) BDAY.ui.hide(readyBtn, { instant: true });
+      if (waitEl && BDAY.ui.text(waitEl, 'headphones.fullscreenWait')) BDAY.ui.show(waitEl);
+    }
+  }
+
+  function requestFull(ctx) {
     var d = document.documentElement;
-    if (!d || isFullscreen()) return;
+    if (isFullscreen()) {
+      unlocked = true;
+      syncFsState();
+      return;
+    }
+    var fallbackUnlock = function () {
+      if (ctx && !ctx.isCurrent()) return;
+      unlocked = true;
+      syncFsState();
+    };
+    if (!d) { fallbackUnlock(); return; }
     try {
       if (d.requestFullscreen) {
         var p = d.requestFullscreen({ navigationUI: 'hide' });
-        if (p && typeof p.catch === 'function') {
-          p.catch(function () {
-            try { d.requestFullscreen().catch(function () {}); } catch (e) { /* ignore */ }
+        if (p && typeof p.then === 'function') {
+          p.then(function () { unlocked = true; syncFsState(); }, function () {
+            try {
+              var p2 = d.requestFullscreen();
+              if (p2 && typeof p2.then === 'function') p2.then(function () { unlocked = true; syncFsState(); }, fallbackUnlock);
+              else fallbackUnlock();
+            } catch (e2) { fallbackUnlock(); }
           });
+        } else {
+          setTimeout(function () { if (isFullscreen()) { unlocked = true; syncFsState(); } else fallbackUnlock(); }, 180);
         }
       } else if (d.webkitRequestFullscreen) {
         d.webkitRequestFullscreen();
+        setTimeout(function () { unlocked = true; syncFsState(); }, 180);
       } else if (d.mozRequestFullScreen) {
         d.mozRequestFullScreen();
+        setTimeout(function () { unlocked = true; syncFsState(); }, 180);
       } else if (d.msRequestFullscreen) {
         d.msRequestFullscreen();
+        setTimeout(function () { unlocked = true; syncFsState(); }, 180);
+      } else {
+        fallbackUnlock();
       }
-    } catch (e) { /* ignore */ }
-  }
-
-  function syncFsBtn() {
-    if (!fsBtn) return;
-    var active = isFullscreen();
-    BDAY.ui.label(fsBtn, active ? 'headphones.fullscreenOn' : 'headphones.fullscreen');
-    fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    fsBtn.classList.toggle('is-active', active);
+    } catch (e) {
+      fallbackUnlock();
+    }
   }
 
   var HEADPHONES_SVG =
@@ -101,23 +143,28 @@
     volCopyEl = el('p', { class: 'hp-vol__copy' });
     var volCard = el('div', { class: 'hp-vol' }, volHead, volBar, volCopyEl);
 
+    fsReqEl = el('p', { class: 'hp-fs-req' });
+    fsBtn = ui.tape('headphones.fullscreen', 'enter-fullscreen', { hidden: false });
+    fsBtn.classList.add('hp-fs');
+    var fsBox = el('div', { class: 'hp-fs-box' }, fsReqEl, fsBtn);
+
     noteEl = el('p', { class: 'hp-note' });
 
-    stage = el('div', { class: 'hp-stage' }, kickerEl, emblem, titleEl, volCard, noteEl);
+    stage = el('div', { class: 'hp-stage' }, kickerEl, emblem, titleEl, volCard, fsBox, noteEl);
     root.appendChild(stage);
 
-    fsBtn = ui.tape('headphones.fullscreen', 'enter-fullscreen', { variant: 'gaffer' });
-    fsBtn.classList.add('hp-fs');
+    waitEl = el('p', { class: 'direction', hidden: true });
     readyBtn = ui.tape('headphones.ready', 'enter-room');
-    ui.hide(fsBtn, { instant: true });
     ui.hide(readyBtn, { instant: true });
-    ctx.dock.appendChild(el('div', { class: 'dock__row' }, fsBtn, readyBtn));
+    ctx.dock.appendChild(waitEl);
+    ctx.dock.appendChild(readyBtn);
 
     ctx.action('enter-fullscreen', function () {
       BDAY.sfx.play('click', { gain: 0.4 });
-      requestFull();
+      requestFull(ctx);
     });
     ctx.action('enter-room', function () {
+      if (!unlocked) return;
       ctx.phase('ready');
       BDAY.sfx.play('click', { gain: 0.45 });
       ctx.next({ trigger: 'enter-room' });
@@ -125,6 +172,7 @@
   }
 
   function enter(ctx) {
+    unlocked = isFullscreen();
     still(stage);
     still(ctx.dock);
     stage.style.opacity = '0';
@@ -138,21 +186,30 @@
     BDAY.ui.text(titleEl, 'headphones.title', null, { say: true });
     BDAY.ui.text(volLabelEl, 'headphones.volumeLabel');
     BDAY.ui.text(volCopyEl, 'headphones.volumeLevel');
+    BDAY.ui.text(fsReqEl, 'headphones.fullscreenReq');
     BDAY.ui.text(noteEl, 'headphones.note');
-    syncFsBtn();
-    ctx.on(document, 'fullscreenchange', syncFsBtn);
-    ctx.on(document, 'webkitfullscreenchange', syncFsBtn);
+
+    if (waitEl) BDAY.ui.hide(waitEl, { instant: true });
+    if (readyBtn) BDAY.ui.hide(readyBtn, { instant: true });
+    ctx.on(document, 'fullscreenchange', function () {
+      if (!isFullscreen()) unlocked = false;
+      syncFsState();
+    });
+    ctx.on(document, 'webkitfullscreenchange', function () {
+      if (!isFullscreen()) unlocked = false;
+      syncFsState();
+    });
 
     U().animate(stage, [
       { opacity: 0, transform: 'translateY(10px)' },
       { opacity: 1, transform: 'translateY(0)' }
     ], { ms: ctx.reduced ? 200 : 520, easing: U().EASE.out, fill: 'forwards', reduced: 'run' });
 
-    BDAY.ui.hide(fsBtn, { instant: true });
-    BDAY.ui.hide(readyBtn, { instant: true });
     ctx.at(ctx.reduced ? 120 : 420, function () {
-      BDAY.ui.show(fsBtn, { focus: true });
-      BDAY.ui.show(readyBtn);
+      syncFsState();
+      if (!unlocked && fsBtn) {
+        try { fsBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+      }
     });
   }
 
@@ -165,6 +222,7 @@
   }
 
   function reset(ctx) {
+    unlocked = false;
     still(stage);
     still(ctx && ctx.dock);
     if (stage) {
@@ -172,7 +230,7 @@
       stage.style.transform = '';
     }
     if (ctx && ctx.dock) ctx.dock.style.opacity = '';
-    if (fsBtn) BDAY.ui.hide(fsBtn, { instant: true });
+    if (waitEl) BDAY.ui.hide(waitEl, { instant: true });
     if (readyBtn) BDAY.ui.hide(readyBtn, { instant: true });
   }
 
