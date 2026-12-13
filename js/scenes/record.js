@@ -139,11 +139,11 @@
       R.plane = el('div', { class: 'record-plane', style: { left: pct(RIG.x, RIG.w), top: pct(RIG.y, RIG.h), width: pct(DECK.w, RIG.w), height: pct(DECK.d, RIG.h) } },
         art('record-deck', DECK_SVG), R.disc, art('record-sheen', SHEEN_SVG, box), R.arm);
       R.rig = el('div', { class: 'record-rig', 'aria-hidden': 'true' }, art('record-base', BASE), R.plane);
-      root.appendChild(R.rig);
       R.note = el('p', { class: 'direction', hidden: true });
       R.tape = BDAY.ui.tape('record.projectorOn', 'projector-on');   // re-labelled from ctx.forward() when it appears
-      ctx.dock.appendChild(R.note);
-      ctx.dock.appendChild(R.tape);
+      R.below = el('div', { class: 'record-below' }, R.note, R.tape);
+      R.stage = el('div', { class: 'record-stage' }, R.rig, R.below);
+      root.appendChild(R.stage);
       var go = function () { ctx.next(); };
       ctx.action('open-calendar', go);
       ctx.action('open-fog', go);

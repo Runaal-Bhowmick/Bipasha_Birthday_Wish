@@ -100,7 +100,7 @@
 .scene-ui--cake .cake-build{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-2) var(--sp-4);width:100%}
 .scene-ui--cake .cake-build .tape{min-height:48px;min-width:48px}
 .scene-ui--cake .cake-holdslot{width:calc(100% + var(--sp-2));margin-inline:calc(var(--sp-1) * -1);display:flex;align-items:center;justify-content:center;
-  min-height:var(--cake-hold-h)}   /* 4 px into the gutters: the label stays on one line down to 360 px */
+  min-height:var(--cake-hold-h);margin-bottom:clamp(28px, 5vh, 48px);margin-bottom:clamp(28px, 5dvh, 48px)}   /* 4 px into the gutters: the label stays on one line down to 360 px */
 .scene-ui--cake .cake-holdslot .tape--hold{--tilt:-1deg;width:100%}
 .scene-ui--cake .cake-micslot{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--sp-1);min-height:var(--cake-mic-h)}
 .scene-ui--cake .cake-micslot .note{pointer-events:none}
@@ -115,7 +115,7 @@
    own air above the words, and the last row may use half the dock's bottom padding. */
 @media (max-height:700px){   /* short phones (a short desktop takes the desktop rules below) */
   .scene-ui--cake{--cake-mic-h:calc(44px + var(--sp-1) + var(--cake-tuck) + 1.4 * var(--step--1))}   /* exactly the ghost + its tucked note */
-  .scene-ui--cake .cake-holdslot{margin-top:calc(var(--sp-1) * -1.5)}
+  .scene-ui--cake .cake-holdslot{margin-top:0;margin-bottom:clamp(20px, 4vh, 36px);margin-bottom:clamp(20px, 4dvh, 36px)}
   .scene-ui--cake .cake-micslot{margin-top:calc(var(--sp-2) * -1);margin-bottom:calc(var(--sp-3) * -1)}
   /* words in the ghost's place (listening, or the mic failed) get back the air its hit area held;
      two lines of it still fit the slot's reserve */
@@ -124,10 +124,13 @@
 @media (min-width:760px){   /* the desktop dock: the mic ghost and its note share one row */
   .scene-ui--cake{--cake-mic-h:44px;--cake-tuck:0}
   .scene-ui--cake .cake-hint{max-width:min(100%, 46rem)}   /* the light hint on one line, so the counter keeps clear of the table */
-  .scene-ui--cake .cake-holdslot{margin-top:calc(var(--sp-1) * -1)}
+  .scene-ui--cake .cake-holdslot{margin-top:0;margin-bottom:clamp(28px, 5vh, 46px);margin-bottom:clamp(28px, 5dvh, 46px)}
   .scene-ui--cake .cake-micslot{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 var(--sp-4);
     margin-top:calc(var(--sp-2) * -1);margin-bottom:calc(var(--sp-3) * -1)}
   .scene-ui--cake .cake-micslot .ghost[hidden] + .direction{margin-top:0}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .scene-ui--cake .cake-holdslot{margin-bottom:0}
 }
 
 @media (prefers-reduced-motion:reduce){

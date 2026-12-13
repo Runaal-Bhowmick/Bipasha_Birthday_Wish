@@ -161,7 +161,7 @@
       drop.classList.add('is-landed');
       BDAY.sfx.play('catch', { gain: 0.55 });
       U().vibrate(14);
-      BDAY.fx.sparks({ x: (window.innerWidth || 390) * 0.5, y: (window.innerHeight || 844) * 0.66, count: 20, power: 0.8 });
+      BDAY.fx.sparks({ x: (window.innerWidth || 390) * 0.5, y: (window.innerHeight || 844) * 0.5, count: 20, power: 0.8 });
       if (BDAY.ui.text(noteEl, 'sleigh.landed', null, { say: true })) BDAY.ui.show(noteEl);
     });
 

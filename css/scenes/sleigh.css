@@ -36,9 +36,9 @@
 }
 @keyframes sleigh-cross{
   0%{transform:translateX(-115%) translateY(14px) rotate(-2deg)}
-  25%{transform:translateX(12vw) translateY(-6px) rotate(1deg)}
-  50%{transform:translateX(calc(50vw - 50%)) translateY(-14px) rotate(0deg)}
-  75%{transform:translateX(84vw) translateY(-2px) rotate(2deg)}
+  25%{transform:translateX(10vw) translateY(-6px) rotate(1deg)}
+  50%{transform:translateX(calc(50vw - 29%)) translateY(-14px) rotate(0deg)}
+  75%{transform:translateX(86vw) translateY(-2px) rotate(2deg)}
   100%{transform:translateX(118vw) translateY(16px) rotate(3deg)}
 }
 
@@ -80,22 +80,22 @@
   opacity:0;
 }
 
-/* ---- dropping package with parachute ---- */
+/* ---- dropping package with parachute (lands in the middle of the screen) ---- */
 .scene--sleigh .sleigh-drop{
-  position:absolute;left:50%;top:22%;
+  position:absolute;left:50%;top:50%;
   display:flex;flex-direction:column;align-items:center;gap:4px;
-  translate:-50% 0;opacity:0;pointer-events:none;
+  translate:-50% -50%;opacity:0;pointer-events:none;
 }
 .scene--sleigh .sleigh-drop.is-dropping{
   animation:sleigh-parachute calc(1850ms * var(--t-scale)) var(--ease-out) forwards;
 }
 @keyframes sleigh-parachute{
-  0%{opacity:1;transform:translate(0, -10px) scale(.58) rotate(-4deg)}
-  25%{opacity:1;transform:translate(-18px, 12vh) scale(.86) rotate(5deg)}
-  55%{opacity:1;transform:translate(16px, 28vh) scale(1.02) rotate(-4deg)}
-  82%{opacity:1;transform:translate(-4px, 41vh) scale(1.06) rotate(2deg)}
-  92%{opacity:1;transform:translate(0, 44vh) scale(1.08, .94) rotate(0deg)}
-  100%{opacity:1;transform:translate(0, 43vh) scale(1) rotate(0deg)}
+  0%{opacity:1;transform:translate(0, -28vh) scale(.58) rotate(-4deg)}
+  25%{opacity:1;transform:translate(-18px, -18vh) scale(.86) rotate(5deg)}
+  55%{opacity:1;transform:translate(16px, -8vh) scale(1.02) rotate(-4deg)}
+  82%{opacity:1;transform:translate(-4px, -1vh) scale(1.06) rotate(2deg)}
+  92%{opacity:1;transform:translate(0, 1.5vh) scale(1.08, .94) rotate(0deg)}
+  100%{opacity:1;transform:translate(0, 0) scale(1) rotate(0deg)}
 }
 .scene--sleigh .sleigh-drop-svg{
   width:clamp(76px, 22vw, 110px);height:auto;overflow:visible;
@@ -120,5 +120,5 @@
   .scene--sleigh .sleigh-rig.is-flying,
   .scene--sleigh .sleigh-drop.is-dropping{animation:none}
   .scene--sleigh .sleigh-rig{left:50%;top:18%;transform:translateX(-50%)}
-  .scene--sleigh .sleigh-drop{top:46%;opacity:1}
+  .scene--sleigh .sleigh-drop{top:50%;translate:-50% -50%;opacity:1}
 }

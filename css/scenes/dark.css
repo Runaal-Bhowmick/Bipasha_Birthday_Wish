@@ -82,12 +82,20 @@
   .scene-ui--dark .dark-cord__pull{justify-content:center;transform-origin:50% calc(100% + var(--dark-flag-lift) - var(--dark-cord-len, 0px))}
   .scene-ui--dark .dark-cord__bead{right:auto;left:calc(50% - var(--dark-bead-w) / 2)}
 }
+/* once the lights are on and the script is gone, centre the prompt + next button in the screen */
+body[data-scene="dark"][data-phase="lighting"] .scene-ui--dark .dock,
+body[data-scene="dark"][data-phase="lit"] .scene-ui--dark .dock{
+  top:calc(var(--chrome-h) + env(safe-area-inset-top));bottom:0;justify-content:center;
+  padding-bottom:calc(env(safe-area-inset-bottom) + var(--sp-5))}
+
 /* ---- landscape phones: the script in the left half, the cord in the right third; the dock (empty
    until the pull, when the script is gone) takes the left half's foot so it never meets the cord ---- */
 @media (orientation:landscape) and (max-height:500px){
   .scene-ui--dark{--dark-bead-y:76%;--dark-script-top:28%;--dark-script-x:calc(var(--gutter) + env(safe-area-inset-left));
     --dark-script-w:min(var(--measure), calc(50% - var(--dark-script-x)));--dark-flag-measure:6.4em}
   .scene-ui--dark .dock{left:0;right:auto;top:var(--chrome-h);width:50%;justify-content:flex-end}
+  body[data-scene="dark"][data-phase="lighting"] .scene-ui--dark .dock,
+  body[data-scene="dark"][data-phase="lit"] .scene-ui--dark .dock{left:0;right:0;width:auto;justify-content:center}
 }
 
 @media (prefers-reduced-motion:reduce){

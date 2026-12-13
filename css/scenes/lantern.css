@@ -178,6 +178,13 @@
   .scene-ui--lantern .lantern-input{width:100%}
 }
 
+/* once the lantern has risen into the night sky, centre the wish text + next button */
+body[data-scene="lantern"][data-phase="sky"] .scene-ui--lantern .dock{
+  left:0;right:0;top:calc(var(--chrome-h) + env(safe-area-inset-top));bottom:0;
+  width:auto;justify-content:center;
+  padding-bottom:calc(env(safe-area-inset-bottom) + var(--sp-5));
+}
+
 @media (prefers-reduced-motion:reduce){
   .scene-ui--lantern .dock{transition:none}
   .scene--lantern .lantern-star,

@@ -285,14 +285,15 @@
       msgs.appendChild(mondayEl);
       msgs.appendChild(birthdayEl);
 
+      nextBtn = BDAY.ui.tape('calendar.celebrate', 'projector-on');
+      BDAY.ui.hide(nextBtn, { instant: true });
+      var cta = U.el('div', { class: 'cal-cta' }, nextBtn);
+
       stage.appendChild(introEl);
       stage.appendChild(board);
       stage.appendChild(msgs);
+      stage.appendChild(cta);
       root.appendChild(stage);
-
-      nextBtn = BDAY.ui.tape('calendar.celebrate', 'projector-on');
-      BDAY.ui.hide(nextBtn, { instant: true });
-      ctx.dock.appendChild(nextBtn);
 
       renderMonth(0);
     },

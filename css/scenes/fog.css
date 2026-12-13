@@ -34,8 +34,8 @@
 }
 
 .scene--fog .fog-below{
-  display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);
-  max-width:var(--measure);text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--sp-3);
+  max-width:var(--measure);min-height:clamp(94px, 12dvh, 114px);text-align:center;
 }
 
 .scene--fog .fog-window{
@@ -97,6 +97,7 @@
     width:min(40vw, calc((100vh - var(--chrome-h) - 24px) * var(--fog-ar)));
     width:min(40vw, calc((100dvh - var(--chrome-h) - 24px) * var(--fog-ar)));
   }
+  .scene--fog .fog-below{min-height:0;justify-content:center}
 }
 
 @media (prefers-reduced-motion:reduce){

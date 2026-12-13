@@ -6,7 +6,13 @@
   var C = null, stage = null, winEl = null, imgEl = null, cv = null, cx = null, tex = null;
   var noteEl = null, nextBtn = null;
   var wCss = 0, hCss = 0, dpr = 1, wiping = false, activeId = null, lastPt = null;
-  var cleared = false, hinted = false, lastWipeAt = 0, refogAcc = 0, refogSteps = 0;
+  var cleared = false, hinted = false, canProceed = false, wipeDist = 0, wipeTaps = 0, lastWipeAt = 0, refogAcc = 0, refogSteps = 0;
+
+  function unlockNext() {
+    if (canProceed) return;
+    canProceed = true;
+    if (nextBtn && nextBtn.hidden) BDAY.ui.show(nextBtn);
+  }
 
   function U() { return BDAY.util; }
   function still(el) {
@@ -135,6 +141,7 @@
     var x = clientX - r.left, y = clientY - r.top;
     if (lastPt) {
       var dx = x - lastPt.x, dy = y - lastPt.y, dist = Math.hypot(dx, dy);
+      wipeDist += dist;
       var step = Math.max(6, Math.min(wCss, hCss) * 0.025);
       if (dist > step) {
         var n = Math.ceil(dist / step);
@@ -155,6 +162,7 @@
         if (BDAY.ui.text(noteEl, 'fog.hint', null, { say: true })) BDAY.ui.show(noteEl);
       }
     }
+    if (!canProceed && (wipeDist >= 48 || wipeTaps >= 3)) unlockNext();
   }
 
   /* ---- slow refogging loop while stopped (20 Hz steps prevent 8-bit alpha stall) ---- */
@@ -212,7 +220,10 @@
     root.appendChild(snow);
     root.appendChild(stage);
 
-    var go = function () { ctx.next(); };
+    var go = function () {
+      if (!canProceed) return;
+      ctx.next();
+    };
     ctx.action('open-sleigh', go);
     ctx.action('to-gift', go);
     ctx.action('projector-on', go);
@@ -222,10 +233,15 @@
     ctx.listen(winEl, 'pointerdown', function (e) {
       if (!ctx.isCurrent()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (ctx.reduced) { winEl.classList.toggle('is-peek'); return; }
+      if (ctx.reduced) {
+        winEl.classList.toggle('is-peek');
+        unlockNext();
+        return;
+      }
       wiping = true;
       activeId = e.pointerId;
       lastPt = null;
+      wipeTaps += 1;
       try { winEl.setPointerCapture(activeId); } catch (x) { /* ignore */ }
       wipeTo(e.clientX, e.clientY);
     });
@@ -247,7 +263,11 @@
       if (!ctx.isCurrent()) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (ctx.reduced) { winEl.classList.toggle('is-peek'); return; }
+        if (ctx.reduced) {
+          winEl.classList.toggle('is-peek');
+          unlockNext();
+          return;
+        }
         if (cx) {
           wipeCircle(wCss * 0.5, hCss * 0.5);
           wipeCircle(wCss * 0.35, hCss * 0.42);
@@ -255,6 +275,7 @@
           lastWipeAt = BDAY.clock.now();
           cleared = true;
           ctx.phase('clearing');
+          unlockNext();
         }
       }
     });
@@ -275,6 +296,9 @@
     activeId = null;
     lastPt = null;
     hinted = false;
+    canProceed = false;
+    wipeDist = 0;
+    wipeTaps = 0;
     still(stage);
     still(ctx.dock);
     stage.style.opacity = '';
@@ -293,7 +317,6 @@
     ctx.frame(stepRefog);
     ctx.at(320, function () {
       if (BDAY.ui.text(noteEl, 'fog.prompt', null, { say: true })) BDAY.ui.show(noteEl);
-      BDAY.ui.show(nextBtn);
     });
   }
 
@@ -309,6 +332,9 @@
     activeId = null;
     lastPt = null;
     hinted = false;
+    canProceed = false;
+    wipeDist = 0;
+    wipeTaps = 0;
     still(stage);
     still(ctx.dock);
     if (stage) stage.style.opacity = '';

@@ -5,7 +5,7 @@
 .scene--calendar {
   display: grid;
   place-items: center;
-  padding: calc(var(--chrome-h) + var(--sp-4)) var(--gutter) calc(var(--dock-h) + var(--sp-5));
+  padding: calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-3)) var(--gutter) calc(env(safe-area-inset-bottom) + var(--sp-4));
   background: radial-gradient(
     ellipse 76% 64% at 50% 44%,
     rgba(var(--rgb-moon), 0.14),
@@ -440,6 +440,18 @@
 .cal-birthday.is-on {
   opacity: 1;
   transform: scale(1) translateY(0);
+}
+
+.cal-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin-top: var(--sp-1);
+}
+
+.cal-cta button {
+  pointer-events: auto;
 }
 
 @media (max-height: 660px), (orientation: landscape) and (max-height: 500px) {
