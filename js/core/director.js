@@ -24,7 +24,7 @@
     dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'],
     calendar: ['opening', 'flipping', 'december', 'birthday'],
     projector: ['slide-0'], lantern: ['typing', 'rising', 'sky'],
-    cake: ['unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
+    cake: ['build', 'unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
     peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'],
     river: ['floating'], curtain: ['fading', 'ghost'], fog: ['fogged', 'clearing'],
     sleigh: ['crossing', 'dropping', 'landed'], gift: ['closed', 'opening', 'opened'],

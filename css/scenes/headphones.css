@@ -5,7 +5,7 @@
 .scene--headphones {
   display: grid;
   place-items: center;
-  padding: calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-2)) var(--gutter) calc(var(--dock-h) * 0.72 + env(safe-area-inset-bottom) + var(--sp-2));
+  padding: calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-2)) var(--gutter) calc(env(safe-area-inset-bottom) + var(--sp-4));
   background: radial-gradient(
     ellipse 72% 58% at 50% 44%,
     rgba(var(--rgb-tungsten), 0.11),
@@ -154,7 +154,7 @@
   margin: 0;
   max-width: 30ch;
   font: italic 400 var(--step--1)/1.45 var(--font-script);
-  color: var(--c-smoke);
+  color: var(--c-note);
   text-wrap: balance;
 }
 
@@ -179,6 +179,14 @@
   opacity: 0.78;
 }
 
+.hp-ready-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 54px;
+  margin-top: 4px;
+}
+
 @media (max-height: 700px) {
   .hp-emblem {
     width: 90px;
@@ -192,7 +200,6 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
   .scene--headphones {
-    right: 40%;
     padding-top: calc(var(--chrome-h) + var(--sp-2));
     padding-bottom: var(--sp-3);
   }

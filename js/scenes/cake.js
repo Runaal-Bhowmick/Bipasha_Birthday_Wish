@@ -19,6 +19,7 @@
   var C = null, U = null, S = null;              // ctx, BDAY.util, BDAY.util.svg
   var R = {};                                    // elements
   var cands = [], N = 0, nLit = 0, digits = 'none';
+  var layerCount = 4, built = 0, buildTok = 0;
   var gone = false, struck = false, done = false, offerMic = false;
   var queue = [], cur = -1, qtok = 0, homeId = 0, idleTok = 0, longerId = 0, outTok = 0;
   var holder = null, kHold = 0, kMic = 0, lastK = 0, back = 'wish', leaning = false;
@@ -65,11 +66,53 @@
     }
     return out;
   }
+  function layersMarkup() {
+    var cols = (BDAY.cfg && Array.isArray(BDAY.cfg.cakeColors)) ? BDAY.cfg.cakeColors : [];
+    var L = layerCount = (BDAY.cfg && BDAY.cfg.cakeLayers) || 4;
+    var band = (178 - TOP_Y) / L, out = '';
+    for (var i = 0; i < L; i++) {
+      var yb = 178 - i * band, yt = 178 - (i + 1) * band;
+      var body = 'M-100 ' + f(yt) + 'V' + f(yb) + 'A100 15 0 0 0 100 ' + f(yb) + 'V' + f(yt) + 'Z';
+      var fill = cols.length ? cols[i % cols.length] : (i % 2 === 1 ? 'url(#cake-cream)' : 'url(#cake-side)');
+      var topFill = cols.length ? cols[i % cols.length] : (i % 2 === 1 ? '#FFF6E2' : '#FFEAD0');
+      out += '<g class="cake-layer" data-layer="' + i + '" data-yb="' + f(yb) + '">' +
+        '<path d="' + body + '" fill="' + fill + '"/>' +
+        '<path d="' + body + '" fill="url(#cake-side-v)"/>' +
+        '<ellipse cx="0" cy="' + f(yt) + '" rx="' + TOP_RX + '" ry="' + TOP_RY + '" fill="' + topFill + '"/>' +
+        (cols.length ? '<ellipse cx="0" cy="' + f(yt) + '" rx="' + TOP_RX + '" ry="' + TOP_RY + '" fill="#FFF" opacity=".2"/>' : '') +
+        '<path d="M-99 ' + f(yt + 2) + 'V' + f(yb) + 'M99 ' + f(yt + 2) + 'V' + f(yb) + '" stroke="#FFB5C4" stroke-opacity=".5" stroke-width="1.6"/>' +
+        '</g>';
+    }
+    return out;
+  }
+  function cutWallMarkup(x1, yt1, yb1, x2, yt2, yb2, shadeOp) {
+    var cols = (BDAY.cfg && Array.isArray(BDAY.cfg.cakeColors)) ? BDAY.cfg.cakeColors : [];
+    var L = layerCount || (BDAY.cfg && BDAY.cfg.cakeLayers) || 4;
+    var out = '';
+    for (var i = 0; i < L; i++) {
+      var tb = 1 - i / L, tt = 1 - (i + 1) / L;
+      var ly1 = yt1 + tt * (yb1 - yt1), ly2 = yt2 + tt * (yb2 - yt2);
+      var by1 = yt1 + tb * (yb1 - yt1), by2 = yt2 + tb * (yb2 - yt2);
+      var c = cols.length ? cols[i % cols.length] : (i % 2 === 1 ? '#FFF4DF' : '#E5AA80');
+      out += '<polygon points="' + f(x1) + ',' + f(ly1) + ' ' + f(x2) + ',' + f(ly2) + ' ' + f(x2) + ',' + f(by2) + ' ' + f(x1) + ',' + f(by1) + '" fill="' + c + '"/>';
+      if (i > 0) {
+        out += '<line x1="' + f(x1) + '" y1="' + f(by1) + '" x2="' + f(x2) + '" y2="' + f(by2) + '" stroke="#D98B6C" stroke-opacity=".42" stroke-width="1"/>';
+      }
+    }
+    /* top glaze edge lip & subtle 3D wall shading */
+    out += '<polygon points="' + f(x1) + ',' + f(yt1) + ' ' + f(x2) + ',' + f(yt2) + ' ' + f(x2) + ',' + f(yt2 + 4.5) + ' ' + f(x1) + ',' + f(yt1 + 4.5) + '" fill="url(#cake-glaze)"/>';
+    out += '<polygon points="' + f(x1) + ',' + f(yt1) + ' ' + f(x2) + ',' + f(yt2) + ' ' + f(x2) + ',' + f(yb2) + ' ' + f(x1) + ',' + f(yb1) + '" fill="#1A0D10" opacity="' + shadeOp + '"/>';
+    return out;
+  }
   function artMarkup() {
     var pink = tok('--c-surprise', '#E8577B'), frost = tok('--c-frosting', '#F6DDB8');
+    var wedgeTop = 'M8 92L24 104.5A100 15 0 0 0 83 98.4Z';
+    var wedgeFront = 'M24 104.5A100 15 0 0 0 83 98.4V186.5A100 15 0 0 1 24 193Z';
     return '<defs>' +
       '<linearGradient id="cake-side" x1="0" x2="1"><stop offset="0" stop-color="#3E1D20"/><stop offset=".15" stop-color="#97563F"/>' +
         '<stop offset=".5" stop-color="#E3A27A"/><stop offset=".85" stop-color="#97563F"/><stop offset="1" stop-color="#3E1D20"/></linearGradient>' +
+      '<linearGradient id="cake-cream" x1="0" x2="1"><stop offset="0" stop-color="#6B4D3E"/><stop offset=".16" stop-color="#D7B792"/>' +
+        '<stop offset=".5" stop-color="#FFF2DC"/><stop offset=".84" stop-color="#D7B792"/><stop offset="1" stop-color="#6B4D3E"/></linearGradient>' +
       '<linearGradient id="cake-side-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A6" stop-opacity=".36"/>' +
         '<stop offset=".38" stop-color="#FFD9A6" stop-opacity="0"/><stop offset="1" stop-color="#1A0D10" stop-opacity=".38"/></linearGradient>' +
       '<radialGradient id="cake-top" cx=".5" cy="-.1" r="1.1"><stop offset="0" stop-color="#FFF6E2"/><stop offset=".55" stop-color="' + frost + '"/>' +
@@ -83,19 +126,37 @@
       '<pattern id="cake-twist" width="7" height="9" patternUnits="userSpaceOnUse" patternTransform="skewY(-38)">' +
         '<rect width="7" height="9" fill="#F7E2C8"/><rect width="7" height="3.3" fill="' + pink + '"/></pattern>' +
       '<filter id="cake-soft" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>' +
+      '<mask id="cake-cut-mask"><rect x="-124" y="0" width="248" height="248" fill="#fff"/>' +
+        '<path class="cake-cut-hole" d="M8 92L24 104.5V193A100 15 0 0 0 83 186.5V98.4Z" fill="#000" visibility="hidden" opacity="0"/></mask>' +
       '</defs>' +
       '<g id="cake-scene">' +
         '<ellipse cx="0" cy="235" rx="112" ry="5" fill="#000" opacity=".6" filter="url(#cake-soft)"/>' +
         '<path d="M-12 203L12 203 15.5 227-15.5 227Z" fill="url(#cake-stem)"/>' +
         '<ellipse cx="0" cy="227.5" rx="' + STAND_RX + '" ry="7" fill="#4A3530"/><ellipse cx="0" cy="226" rx="' + STAND_RX + '" ry="5.5" fill="#9C7F68"/>' +
         '<ellipse cx="0" cy="190" rx="122" ry="15.5" fill="#5A4038"/><ellipse cx="0" cy="187.5" rx="122" ry="14" fill="url(#cake-plate)"/>' +
-        '<path d="M-100 ' + TOP_Y + 'V178A100 15 0 0 0 100 178V' + TOP_Y + 'Z" fill="url(#cake-side)"/>' +
-        '<path d="M-100 ' + TOP_Y + 'V178A100 15 0 0 0 100 178V' + TOP_Y + 'Z" fill="url(#cake-side-v)"/>' +
-        '<path d="M-99 94V178M99 94V178" stroke="#FFB5C4" stroke-opacity=".6" stroke-width="1.8"/>' +
-        '<g fill="#F4D7B2">' + pearls() + '</g>' +
-        '<path d="' + glazePath() + '" fill="url(#cake-glaze)"/>' +
-        '<ellipse cx="0" cy="' + TOP_Y + '" rx="' + TOP_RX + '" ry="' + TOP_RY + '" fill="url(#cake-top)"/>' +
-        '<path d="M-96 86A100 15 0 0 1 96 86" fill="none" stroke="#FFF6E2" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<g class="cake-body-cut" mask="url(#cake-cut-mask)">' +
+          layersMarkup() +
+          '<g class="cake-finish">' +
+            '<g fill="#F4D7B2">' + pearls() + '</g>' +
+            '<path d="' + glazePath() + '" fill="url(#cake-glaze)"/>' +
+            '<ellipse cx="0" cy="' + TOP_Y + '" rx="' + TOP_RX + '" ry="' + TOP_RY + '" fill="url(#cake-top)"/>' +
+            '<path d="M-96 86A100 15 0 0 1 96 86" fill="none" stroke="#FFF6E2" stroke-width="2.6" stroke-linecap="round"/>' +
+          '</g>' +
+        '</g>' +
+        '<g class="cake-cut-faces" visibility="hidden" opacity="0">' +
+          cutWallMarkup(8, 92, 180, 24, 104.5, 193, '0.26') +
+          cutWallMarkup(8, 92, 180, 83, 98.4, 186.5, '0.10') +
+          '<line x1="8" y1="92" x2="8" y2="180" stroke="#3E1D20" stroke-opacity=".5" stroke-width="1.2"/>' +
+        '</g>' +
+        '<g class="cake-cut-slice" visibility="hidden" opacity="0" transform="translate(15 11)">' +
+          '<ellipse cx="42" cy="190" rx="34" ry="7" fill="#000" opacity=".32"/>' +
+          cutWallMarkup(8, 92, 180, 24, 104.5, 193, '0.06') +
+          '<path d="' + wedgeFront + '" fill="url(#cake-side)"/>' +
+          '<path d="' + wedgeFront + '" fill="url(#cake-side-v)"/>' +
+          '<path d="M24 104.5A100 15 0 0 0 83 98.4V115C68 122 44 124 24 118Z" fill="url(#cake-glaze)"/>' +
+          '<path d="' + wedgeTop + '" fill="url(#cake-top)"/>' +
+          '<path d="M8 92L24 104.5A100 15 0 0 0 83 98.4" fill="none" stroke="#FFF6E2" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '</g>' +
         '<g class="cake-candles"></g>' +
       '</g>';
   }
@@ -706,6 +767,109 @@
     carry.id = null;
   }
 
+  function setArtVisible(el, on) {
+    if (!el) return;
+    if (on) {
+      el.setAttribute('visibility', 'visible');
+      el.removeAttribute('opacity');
+    } else {
+      el.setAttribute('visibility', 'hidden');
+      el.setAttribute('opacity', '0');
+    }
+  }
+  function hideBuildArt() {
+    built = 0;
+    (R.layers || []).forEach(function (n) { stopAnims(n); setArtVisible(n, false); });
+    stopAnims(R.finish); setArtVisible(R.finish, false);
+    stopAnims(R.candlesG); setArtVisible(R.candlesG, false);
+  }
+  function showFinishedArt() {
+    built = layerCount;
+    (R.layers || []).forEach(function (n) { stopAnims(n); setArtVisible(n, true); });
+    stopAnims(R.finish); setArtVisible(R.finish, true);
+    stopAnims(R.candlesG); setArtVisible(R.candlesG, true);
+    if (R.slot) R.slot.classList.remove('is-building');
+  }
+  function layerCounter() {
+    if (!BDAY.ui.fill(R.counter, 'cake.layerCounter', { n: built, total: layerCount }, { n: 'b' })) return;
+    if (R.counter.hidden) BDAY.ui.show(R.counter);
+  }
+  function dropAnim(el, fromY, squish, dur) {
+    setArtVisible(el, true);
+    stopAnims(el);
+    var low = reduced() || (BDAY.perf && BDAY.perf.tier === 'low');
+    if (reduced()) return U.animate(el, [{ opacity: 0 }, { opacity: 1 }], { ms: 200, reduced: 'run', fill: 'none' });
+    if (low || !squish) {
+      return U.animate(el, [{ opacity: 0, transform: 'translateY(' + fromY + 'px)' }, { opacity: 1, transform: 'translateY(0px)' }],
+        { ms: dur || 280, easing: U.EASE.out, fill: 'none' });
+    }
+    var yb = parseFloat(el.getAttribute('data-yb')) || 178;
+    el.style.transformOrigin = '0px ' + yb + 'px';
+    return U.animate(el, [
+      { opacity: 0, transform: 'translateY(' + fromY + 'px) scale(0.98, 1.04)' },
+      { opacity: 1, transform: 'translateY(3px) scale(1.04, 0.92)', offset: 0.72 },
+      { opacity: 1, transform: 'translateY(0px) scale(1, 1)' }
+    ], { ms: dur || 360, easing: U.EASE.out, fill: 'none' });
+  }
+  function stepLayer() {
+    if (!C.isCurrent() || C.phase() !== 'build' || built >= layerCount) return;
+    var el = R.layers[built];
+    built += 1;
+    used();
+    dropAnim(el, -44, true, 360);
+    BDAY.sfx.play('pop', { gain: 0.36 });
+    U.vibrate(10);
+    layerCounter();
+    BDAY.ui.say(R.counter.textContent);
+    if (built < layerCount) idle(R.add, 'cake.buildHint');
+    if (built >= layerCount) finishBuild();
+  }
+  function finishBuild() {
+    var tok = ++buildTok;
+    used();
+    R.add.setAttribute('aria-disabled', 'true');
+    BDAY.ui.hide(R.add);
+    R.buildRow.hidden = true;
+    C.after(reduced() ? 100 : 280, function () {
+      if (tok !== buildTok || !C.isCurrent() || C.phase() !== 'build') return;
+      dropAnim(R.finish, -16, false, 340);
+      BDAY.sfx.play('catch', { gain: 0.48 });
+      U.vibrate(12);
+      C.after(reduced() ? 120 : 360, function () {
+        if (tok !== buildTok || !C.isCurrent() || C.phase() !== 'build') return;
+        setArtVisible(R.candlesG, true);
+        stopAnims(R.candlesG);
+        if (reduced()) {
+          U.animate(R.candlesG, [{ opacity: 0 }, { opacity: 1 }], { ms: 200, reduced: 'run', fill: 'none' });
+        } else {
+          R.candlesG.style.transformOrigin = '0px ' + TOP_Y + 'px';
+          U.animate(R.candlesG, [
+            { opacity: 0, transform: 'translateY(24px) scaleY(0.35)' },
+            { opacity: 1, transform: 'translateY(0px) scaleY(1)' }
+          ], { ms: 380, easing: U.EASE.spring, fill: 'none' });
+        }
+        BDAY.sfx.play('pop', { gain: 0.45 });
+        C.after(reduced() ? 140 : 480, function () {
+          if (tok !== buildTok || !C.isCurrent() || C.phase() !== 'build') return;
+          C.phase('unlit');
+          BDAY.ui.hide(R.counter, { fade: 260 });
+          R.slot.style.setProperty('--cake-t', Math.round((reduced() ? 200 : 700) * sc()) + 'ms');
+          R.slot.classList.remove('is-building');
+          BDAY.room.cue('warm');
+          R.mb.hidden = false;
+          R.mb.classList.remove('is-spent');
+          R.mb.setAttribute('tabindex', '0');
+          R.mb.removeAttribute('aria-hidden');
+          matchLying();
+          settleMatch();
+          line(R.line, 'cake.enter');
+          idle(R.mb, 'cake.strikeHint');
+          focusEl(R.mb);
+        });
+      });
+    });
+  }
+
   /* ---- mount: the art, the matchbox and match, the candle buttons, the dock ---- */
   function mount(root, ctx) {
     C = ctx; U = BDAY.util; S = U.svg;
@@ -715,10 +879,16 @@
     R.dark.innerHTML = NIGHT + '<use href="#cake-scene" xlink:href="#cake-scene" filter="url(#cake-night)"/>';
     R.lit = S('svg', { class: 'cake-art cake-art--lit', viewBox: VB, 'aria-hidden': 'true', focusable: 'false' });
     R.lit.innerHTML = artMarkup();
+    R.layers = Array.prototype.slice.call(R.lit.querySelectorAll('.cake-layer'));
+    R.finish = R.lit.querySelector('.cake-finish');
+    R.cutHole = R.lit.querySelector('.cake-cut-hole');
+    R.cutFaces = R.lit.querySelector('.cake-cut-faces');
+    R.cutSlice = R.lit.querySelector('.cake-cut-slice');
+    R.candlesG = R.lit.querySelector('.cake-candles');
     R.glow = U.el('i', { class: 'cake-glow', 'aria-hidden': 'true' });
     R.flames = U.el('div', { class: 'cake-flames', 'aria-hidden': 'true' });
     R.buttons = U.el('div', { class: 'cake-hits' });
-    R.mb = U.el('div', { class: 'cake-matchbox', role: 'button', tabindex: '0', 'aria-label': BDAY.t('cake.strike') || 'Strike a match' });
+    R.mb = U.el('div', { class: 'cake-matchbox', role: 'button', tabindex: '-1', hidden: true, 'aria-hidden': 'true', 'aria-label': BDAY.t('cake.strike') || 'Strike a match' });
     R.mb.innerHTML = MATCHBOX;
     R.mbArt = R.mb.firstChild;
     R.mbArrow = U.el('span', { class: 'cake-match-arrow', 'aria-hidden': 'true' });
@@ -737,6 +907,8 @@
     R.counter = U.el('p', { class: 'counter', hidden: true });
     R.hint = U.el('p', { class: 'direction cake-hint', hidden: true });
     R.wish = U.el('p', { class: 'line cake-wish', hidden: true });
+    R.add = BDAY.ui.tape('cake.addLayer', 'add-layer');
+    R.buildRow = U.el('div', { class: 'cake-build', hidden: true }, R.add);
     R.strike = BDAY.ui.tape('cake.strike', 'strike-match');
     R.all = BDAY.ui.tape('cake.light', 'light-all');
     R.hold = BDAY.ui.tape('cake.hold', 'blow', { variant: 'hold' });
@@ -745,7 +917,7 @@
     R.micLine = U.el('p', { class: 'direction', hidden: true });
     R.micNote = U.el('p', { class: 'note', hidden: true });
     R.micSlot = U.el('div', { class: 'cake-micslot', hidden: true }, R.mic, R.micLine, R.micNote);
-    [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot, R.micSlot].forEach(function (n) { ctx.dock.appendChild(n); });
+    [R.line, R.counter, R.hint, R.wish, R.buildRow, R.strike, R.all, R.holdSlot, R.micSlot].forEach(function (n) { ctx.dock.appendChild(n); });
 
     holder = BDAY.ui.hold(R.hold, {
       ms: 1200,
@@ -765,6 +937,7 @@
       },
       onComplete: function () { blowOut(); }
     });
+    ctx.action('add-layer', stepLayer);
     ctx.action('strike-match', strike);
     ctx.action('light-candle', function (el) { request(+el.getAttribute('data-index')); });
     ctx.action('light-all', lightAll);
@@ -801,6 +974,7 @@
     ctx.listen(R.carry, 'pointermove', carryMove);
     ctx.listen(R.carry, 'pointerup', carryUp);
     ctx.listen(R.carry, 'pointercancel', carryUp);
+    ctx.listen(R.add, 'pointerdown', used);
     ctx.listen(R.strike, 'pointerdown', used);
     ctx.listen(R.all, 'pointerdown', used);
     ctx.listen(BDAY, 'reduced', applyLean);
@@ -829,13 +1003,31 @@
   }
   /* the match's resting pose for the current state (after a layout change) */
   function settleMatch() {
+    if (C && C.phase() === 'build') return;
     if (carry.id !== null || cur >= 0) return;
     if (!struck) matchLying(); else if (!done) matchSet(0, 0);
   }
 
+  function setCut(on, animateSlice) {
+    setArtVisible(R.cutHole, !!on);
+    setArtVisible(R.cutFaces, !!on);
+    setArtVisible(R.cutSlice, !!on);
+    if (!R.cutSlice) return;
+    stopAnims(R.cutSlice);
+    if (on && animateSlice && !reduced()) {
+      U.animate(R.cutSlice, [
+        { transform: 'translate(2px, 1px)', opacity: 0.9 },
+        { transform: 'translate(15px, 11px)', opacity: 1 }
+      ], { ms: 700, easing: U.EASE.out, fill: 'none' });
+    }
+  }
+  BDAY.cake = { setCut: setCut };
+
   /* ---- the visit ---- */
   function enter(ctx) {
+    buildTok++;
     qtok++; idleTok++; queue = []; cur = -1; homeId = 0; longerId = 0;
+    setCut(false, false);
     endCarry();
     kHold = kMic = lastK = 0;
     if (holder) holder.reset();
@@ -843,12 +1035,14 @@
     if (ctx.entry.phase === 'wish') {           // relight, and ?scene=peak: every candle lit at once
       outTok++;
       gone = false; struck = true; done = true;
+      showFinishedArt();
       cands.forEach(function (c) { c.lit = true; c.pending = false; c.burnt = true; c.wick.setAttribute('stroke', WICK_BURNT); });
       nLit = N;
       restoreCandles();
-      [R.line, R.counter, R.hint, R.strike, R.all, R.hold, R.mic, R.micLine, R.micNote].forEach(function (n) { stopAnims(n); n.hidden = true; });
+      [R.line, R.counter, R.hint, R.buildRow, R.add, R.strike, R.all, R.hold, R.mic, R.micLine, R.micNote].forEach(function (n) { stopAnims(n); n.hidden = true; });
       R.carry.hidden = true;
       R.match.hidden = true;
+      R.mb.hidden = false;
       R.mb.classList.add('is-spent');
       R.mb.setAttribute('tabindex', '-1');
       R.mb.setAttribute('aria-hidden', 'true');
@@ -859,32 +1053,47 @@
       wish(true);
       return;
     }
-    settleMatch();
-    BDAY.room.cue('warm');
-    setOwn(nLit / Math.max(1, N), cueMs());
+    hideBuildArt();
+    R.slot.classList.add('is-building');
+    R.mb.hidden = true;
+    R.mb.classList.remove('is-spent');
+    R.mb.setAttribute('tabindex', '-1');
+    R.mb.setAttribute('aria-hidden', 'true');
+    R.match.hidden = true;
+    R.add.removeAttribute('aria-disabled');
+    BDAY.room.set({ moon: 0.75, warm: 0.12, festoon: 0.22, candle: 0, spill: 0, spot: 0 }, { ms: cueMs() });
+    setOwn(0, 0);
     setState();
-    R.mb.setAttribute('tabindex', '0');
-    R.mb.removeAttribute('aria-hidden');
     ctx.at(400, function () {
-      line(R.line, 'cake.enter');
-      idle(R.mb, 'cake.strikeHint');
+      if (!ctx.isCurrent() || ctx.phase() !== 'build') return;
+      line(R.line, 'cake.buildLine');
+      layerCounter();
+      R.buildRow.hidden = false;
+      BDAY.ui.show(R.add, { focus: true });
+      idle(R.add, 'cake.buildHint');
     });
   }
   function exit() {
+    buildTok++;
     BDAY.mic.stop();
     endCarry();
     R.carry.hidden = true;
     idleTok++; qtok++; queue = []; cur = -1; homeId = 0; longerId = 0;
+    R.slot.classList.remove('is-building');
     /* the cake is now lit by the room alone: its next change is the sign's spill rising over 2B */
     R.slot.style.setProperty('--cake-t', Math.round((reduced() ? 200 : 2 * beatMs()) * sc()) + 'ms');
   }
   function reset() {
+    buildTok++;
     outTok++; qtok++; idleTok++; queue = []; cur = -1; homeId = 0; longerId = 0;
     endCarry();
     if (BDAY.mic.state !== 'idle') BDAY.mic.stop();
     gone = false; struck = false; done = false; offerMic = false;
     kHold = kMic = lastK = 0; back = 'wish';
     if (holder) holder.reset();
+    setCut(false, false);
+    hideBuildArt();
+    if (R.slot) R.slot.classList.remove('is-building');
     cands.forEach(function (c) {
       c.lit = false; c.pending = false; c.burnt = false;
       c.wick.setAttribute('stroke', WICK_FRESH);
@@ -899,26 +1108,30 @@
     R.flare.hidden = true;
     R.head.setAttribute('fill', HEAD);
     R.mb.classList.remove('is-spent');
-    R.mb.setAttribute('tabindex', '0');
-    R.mb.removeAttribute('aria-hidden');
-    matchLying();
-    [R.line, R.counter, R.hint, R.wish, R.strike, R.all, R.holdSlot, R.hold, R.micSlot, R.mic, R.micLine, R.micNote].forEach(function (n) {
+    R.mb.hidden = true;
+    R.mb.setAttribute('tabindex', '-1');
+    R.mb.setAttribute('aria-hidden', 'true');
+    R.match.hidden = true;
+    [R.line, R.counter, R.hint, R.wish, R.buildRow, R.add, R.strike, R.all, R.holdSlot, R.hold, R.micSlot, R.mic, R.micLine, R.micNote].forEach(function (n) {
       stopAnims(n);
       n.hidden = true;
     });
     R.wish.className = 'line cake-wish';
+    R.add.removeAttribute('aria-disabled');
     R.all.removeAttribute('aria-disabled');
     R.mic.removeAttribute('aria-disabled');
     R.carry.hidden = true;
     setOwn(0, 0);
     setState();
   }
-  /* deep links past the cake: candles lit then out (no smoke), the wish time stored */
+  /* deep links past the cake: finished cake with candles lit then out (no smoke), the wish time stored */
   function prepare() {
     reset();
+    showFinishedArt();
     struck = true; done = true; gone = true;
     cands.forEach(function (c) { c.burnt = true; c.wick.setAttribute('stroke', WICK_BURNT); });
     R.match.hidden = true;
+    R.mb.hidden = false;
     R.mb.classList.add('is-spent');
     setState();
     BDAY.director.setWish(U.now());
@@ -931,7 +1144,7 @@
   }
 
   BDAY.scene('cake', {
-    phases: ['unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
+    phases: ['build', 'unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
     entry: { action: 'bring-cake', label: 'projector.bringCake', via: 'dip' },
     shot: 'table',
     mount: mount, enter: enter, exit: exit, reset: reset, prepare: prepare, resize: resize

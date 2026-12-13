@@ -23,6 +23,7 @@
   overflow:visible;pointer-events:none}
 .shot-table__cake .cake-art--dark{position:absolute;left:0;top:0}
 .shot-table__cake .cake-art--lit{opacity:var(--cake-lux);transition:opacity var(--cake-t) linear}
+.shot-table__cake.is-building{--cake-lux:1}
 .shot-table__cake .cake-glow{position:absolute;left:-30%;right:-30%;top:-16%;height:80%;border-radius:var(--r-round);pointer-events:none;
   background:radial-gradient(closest-side, rgba(var(--rgb-tungsten),.24), rgba(var(--rgb-tungsten),.08) 55%, rgba(var(--rgb-tungsten),0));
   opacity:var(--cake-own);transition:opacity var(--cake-t) linear}
@@ -96,6 +97,8 @@
   --cake-tuck:calc(var(--sp-3) * -1);   /* the note sits inside the ghost's 44 px hit area */
 }
 .scene-ui--cake .cake-wish{text-wrap:balance}
+.scene-ui--cake .cake-build{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-2) var(--sp-4);width:100%}
+.scene-ui--cake .cake-build .tape{min-height:48px;min-width:48px}
 .scene-ui--cake .cake-holdslot{width:calc(100% + var(--sp-2));margin-inline:calc(var(--sp-1) * -1);display:flex;align-items:center;justify-content:center;
   min-height:var(--cake-hold-h)}   /* 4 px into the gutters: the label stays on one line down to 360 px */
 .scene-ui--cake .cake-holdslot .tape--hold{--tilt:-1deg;width:100%}

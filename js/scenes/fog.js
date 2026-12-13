@@ -204,13 +204,13 @@
       'aria-label': BDAY.t('fog.windowAria') || 'Snowy, steamy window. Drag to wipe away the fog.'
     }, imgEl, cv, panes);
 
-    stage = el('div', { class: 'fog-stage' }, winEl);
-    root.appendChild(snow);
-    root.appendChild(stage);
-
     noteEl = el('p', { class: 'direction', hidden: true });
     nextBtn = ui.tape('fog.toGift', 'to-gift');
-    [noteEl, nextBtn].forEach(function (n) { ctx.dock.appendChild(n); });
+    var controls = el('div', { class: 'fog-below' }, noteEl, nextBtn);
+
+    stage = el('div', { class: 'fog-stage' }, winEl, controls);
+    root.appendChild(snow);
+    root.appendChild(stage);
 
     var go = function () { ctx.next(); };
     ctx.action('open-sleigh', go);
@@ -301,10 +301,7 @@
     wiping = false;
     activeId = null;
     var o = { ms: ctx.reduced ? 200 : 300, easing: U().EASE.out, fill: 'forwards', reduced: 'run' };
-    return Promise.all([
-      U().animate(stage, [{ opacity: 1 }, { opacity: 0 }], o),
-      U().animate(ctx.dock, [{ opacity: 1 }, { opacity: 0 }], o)
-    ]);
+    return U().animate(stage, [{ opacity: 1 }, { opacity: 0 }], o);
   }
 
   function reset(ctx) {

@@ -131,10 +131,10 @@ html.is-hidden *,html.is-hidden *::before,html.is-hidden *::after{animation-play
 .slugline time{color:var(--c-tungsten)}
 .line{font:400 var(--step-0)/var(--lh-body) var(--font-script);color:var(--c-wick);text-wrap:pretty}
 .line--lead{font-size:var(--step-1);line-height:1.35}
-.direction{font:italic 400 var(--step-0)/1.45 var(--font-script);color:var(--c-smoke);text-align:center;text-wrap:balance}
+.direction{font:italic 400 var(--step-0)/1.45 var(--font-script);color:var(--c-note);text-align:center;text-wrap:balance}
 .label,.counter{font:400 var(--step--2)/1.2 var(--font-script);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--c-smoke)}
 .counter b{font-weight:700;color:var(--c-wick)}
-.note{font:italic 400 var(--step--1)/1.4 var(--font-script);color:var(--c-smoke)}
+.note{font:italic 400 var(--step--1)/1.4 var(--font-script);color:var(--c-note)}
 .big-count{font:700 var(--step-2)/1.1 var(--font-script);letter-spacing:.04em;color:var(--c-tungsten);font-variant-numeric:tabular-nums}
 
 /* His hand */

@@ -45,6 +45,8 @@ window.BDAY_CONFIG = {
   age: null,             // optional. A number like 24 puts number candles "2" and "4"
                          // on the cake. null = plain candles instead
   candles: 5,            // how many plain candles when age is null (1 to 9)
+  cakeLayers: 4,         // number of cake layers to stack (3 to 6)
+  cakeColors: [],        // optional list of layer colours, e.g. ["#E3A27A", "#F6DDB8"] ([] = default)
 
   /* ---------- 5. Photos (1 to 12, any shape) ------------------------------- */
   // Every photo is shown whole, never cropped. "caption" is optional: "" = none.
@@ -194,7 +196,11 @@ window.BDAY_CONFIG = {
       bringCake: "Bring out the cake",
       inputAria: "Write your wish for the lantern"
     },
-    cake: {                                               // scene 4: candles and the wish
+    cake: {                                               // scene 4: build cake, strike match, light candles, wish
+      buildLine: "Let’s build it first.",
+      addLayer: "Add a layer",
+      layerCounter: "Layer {n} of {total}",
+      buildHint: "(Tap “Add a layer” to stack each piece.)",
       enter: "Hold the matchstick and rub it across the matchbox to light it.",
       strike: "Strike a match",
       strikeHint: "(Press and drag the match across the purple box.)",
@@ -230,6 +236,7 @@ window.BDAY_CONFIG = {
       next: "Next card",
       back: "Back",
       counter: "{n} / {total}",
+      swipeHint: "(Swipe card left or right)",
       cardLabel: "Card {n} of {total}",
       toRiver: "Float your blessings",
       lightsOff: "Turn off the lights",
@@ -249,7 +256,7 @@ window.BDAY_CONFIG = {
       ]
     },
     gift: {                                               // gift scene: unwrap & play
-      closedNote: "(Go on. Open it.)",
+      closedNote: "(Tap on the gift to open it.)",
       open: "Open your gift",
       openAria: "Tap to open your gift",
       openedNote: "(This one’s for you, {name}.)",
@@ -301,6 +308,7 @@ window.BDAY_CONFIG = {
       signTrimmed: "The sign fits 20 characters, so it shows “{lights}”.",
       signEmoji: "The sign can’t light up emoji (a heart works), so it shows “{lights}”.",
       signSmall: "On phones the sign comes out small. A shorter word, or two words, reads bigger.",
+      cakeLayersInvalid: "cakeLayers must be 3 to 6, so it’s clamped to {value}.",
       dateInvalid: "birthdayDate “{value}” isn’t a date like 2026-12-01, so there’s no countdown.",
       cardSplit: "A card had more than 5 lines, so it was split to fit.",
       replyRefused: "replyLink should start with https://, so the Write back button is hidden.",

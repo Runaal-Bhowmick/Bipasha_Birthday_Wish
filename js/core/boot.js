@@ -60,8 +60,8 @@
         'dark.cordLabel', 'dark.playRecord', 'record.toCalendar', 'record.projectorOn', 'calendar.celebrate',
         'calendar.mondayJoke', 'calendar.birthday', 'fog.toProjector',
         'projector.next', 'projector.toLantern',
-        'projector.bringCake', 'lantern.release', 'lantern.bringCake', 'cake.strike',
-        'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.toRiver', 'card.lightsOff', 'card.readAll',
+        'projector.bringCake', 'lantern.release', 'lantern.bringCake', 'cake.buildLine', 'cake.addLayer', 'cake.layerCounter', 'cake.buildHint', 'cake.strike',
+        'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.swipeHint', 'card.toRiver', 'card.lightsOff', 'card.readAll',
         'river.lightsOff', 'curtain.toFog', 'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
         'fog.toGift', 'sleigh.label', 'mascot.say', 'mascot.blush', 'mascot.dance', 'mascot.cheer',
         'gift.open', 'gift.play', 'gift.toEnding', 'ending.line1', 'ending.line2', 'letter.save', 'letter.heading']);

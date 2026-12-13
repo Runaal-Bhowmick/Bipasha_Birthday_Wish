@@ -9,7 +9,8 @@
   --c-tungsten:#FFB25B;   /* every lamp: bulb halos, candle glow, live time, focus    */
   --c-wick:#FFF1D6;       /* hottest light + paper: primary text, cue-card stock       */
   --c-surprise:#E8577B;   /* the one painted thing: sign faces, glaze, candle stripes  */
-  --c-smoke:#9DA1BC;      /* stage directions, secondary text, cord, wire, smoke       */
+  --c-smoke:#9DA1BC;      /* chrome, secondary labels, cord, wire, smoke               */
+  --c-note:#F2CE94;       /* richer warm gold-cream for parenthetical notes & quotes   */
   --c-sky:#64AEEA;        /* their blue sky: confetti foil only, never text            */
 
   /* ---- Materials (objects in the room, not palette colours) -------- */
@@ -90,7 +91,7 @@
 @media (min-width:1024px){ :root{ --gutter:32px; } }
 @media (max-height:700px){ :root{ --dock-h:172px; } }
 @media (orientation:landscape) and (max-height:500px){ :root{ --dock-h:0px; --chrome-h:40px; } }
-@media (prefers-contrast:more){ :root{ --c-smoke:#D5D7E4; } }   /* 12.3:1 on Midnight, >= 6:1 on any lit wall */
+@media (prefers-contrast:more){ :root{ --c-smoke:#D5D7E4; --c-note:#FFE6BF; } }   /* 12.3:1 on Midnight, >= 6:1 on any lit wall */
 @media (prefers-reduced-motion:reduce){
   :root{ --t-light:200ms; --t-dip:120ms; --t-slow:200ms; --t-move:0; }
 }

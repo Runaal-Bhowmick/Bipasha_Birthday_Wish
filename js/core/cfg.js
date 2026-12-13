@@ -75,6 +75,20 @@
     for (var i = 0; i < c; i++) out.push({ kind: 'plain' });
     return out;
   }
+  function cakeLayers(v) {
+    if (v === undefined || v === null || v === '') return 4;
+    var c = num(v);
+    if (c === null) { pending.push(['cakeLayersInvalid', { value: 4 }]); return 4; }
+    var r = Math.round(c);
+    var clamped = Math.max(3, Math.min(6, r));
+    if (clamped !== r || c !== r) pending.push(['cakeLayersInvalid', { value: clamped }]);
+    return clamped;
+  }
+  function cakeColors(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(function (c) { return str(c).trim(); })
+      .filter(function (c) { return !!c && /^[#a-z0-9(),.%\s-]+$/i.test(c); });
+  }
 
   /* ---- photos (5.3) + the ?photos / ?shapes test hooks (6.7) ---- */
   var RATIOS = [[16, 9], [3, 4], [1, 1], [9, 16], [21, 9], [4, 5], [2, 3], [3, 2]];
@@ -194,6 +208,8 @@
       return a !== null && a === Math.floor(a) && a >= 1 && a <= 999 ? a : null;
     }, null);
     out.candles = safe(function () { return candles(out.age, p.candles != null ? p.candles : r.candles); }, candles(null, 5));
+    out.cakeLayers = safe(function () { return cakeLayers(r.cakeLayers); }, 4);
+    out.cakeColors = safe(function () { return cakeColors(r.cakeColors); }, []);
     out.photos = safe(function () { return photos(r.photos, p); }, []);
     out.fogPhoto = safe(function () { return str(r.fogPhoto).trim(); }, '');
     out.music = safe(function () { return music(r.music, p); }, music({}, {}));

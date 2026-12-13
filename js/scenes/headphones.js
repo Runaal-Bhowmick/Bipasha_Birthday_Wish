@@ -150,14 +150,14 @@
 
     noteEl = el('p', { class: 'hp-note' });
 
-    stage = el('div', { class: 'hp-stage' }, kickerEl, emblem, titleEl, volCard, fsBox, noteEl);
-    root.appendChild(stage);
-
-    waitEl = el('p', { class: 'direction', hidden: true });
+    waitEl = el('p', { class: 'direction hp-wait', hidden: true });
     readyBtn = ui.tape('headphones.ready', 'enter-room');
+    readyBtn.classList.add('hp-ready');
     ui.hide(readyBtn, { instant: true });
-    ctx.dock.appendChild(waitEl);
-    ctx.dock.appendChild(readyBtn);
+    var readyBox = el('div', { class: 'hp-ready-box' }, waitEl, readyBtn);
+
+    stage = el('div', { class: 'hp-stage' }, kickerEl, emblem, titleEl, volCard, fsBox, noteEl, readyBox);
+    root.appendChild(stage);
 
     ctx.action('enter-fullscreen', function () {
       BDAY.sfx.play('click', { gain: 0.4 });

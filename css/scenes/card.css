@@ -51,8 +51,10 @@
 .scene--card .card-deck.card-cover .cue-card{width:max(min(86vw, 520px), min(var(--card-cover-w), 92vw))}
 
 /* positions: top, the two cards beneath (4 px lower each), the rest of the stack, the pile */
-.scene--card .cue-card[data-pos="top"]{z-index:7;pointer-events:auto;cursor:pointer;touch-action:pan-y}
-.scene--card .card-deck.card-at-end .cue-card[data-pos="top"]{cursor:default}   /* the last card: a tap does nothing */
+.scene--card .cue-card[data-pos="top"]{z-index:7;pointer-events:auto;cursor:grab;touch-action:pan-y}
+.scene--card .cue-card[data-pos="top"]:active{cursor:grabbing}
+.scene--card .cue-card.is-dragging{transition:none}
+.scene--card .card-deck.card-at-end .cue-card[data-pos="top"]{cursor:default}   /* the last card: swipe disabled */
 .scene--card .cue-card[data-pos="under"]{z-index:6;translate:0 var(--card-lift)}
 .scene--card .cue-card[data-pos="under2"]{z-index:5;translate:0 calc(var(--card-lift) * 2)}
 .scene--card .cue-card[data-pos="deep"]{z-index:4;translate:0 calc(var(--card-lift) * 2);visibility:hidden}
@@ -89,6 +91,7 @@
 .scene-ui--card .card-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:var(--sp-3);width:100%}
 .scene-ui--card .card-row .tape{grid-column:2;grid-row:1}
 .scene-ui--card .card-row .ghost{grid-column:3;grid-row:1;justify-self:start}
+.scene-ui--card .card-row .tape[hidden] + .ghost{grid-column:2;justify-self:center}
 
 /* ---------- landscape phones: the dock is a right-hand column, the card takes the left ---------- */
 @media (orientation:landscape) and (max-height:500px){

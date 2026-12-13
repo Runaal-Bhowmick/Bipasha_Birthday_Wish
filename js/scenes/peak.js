@@ -401,6 +401,7 @@
   }
   function revealCake(r) {
     if (run !== r) return;
+    if (BDAY.cake && BDAY.cake.setCut) BDAY.cake.setCut(true, !reducedNow());
     if (shotEl) shotEl.classList.remove('peak-dark');
     BDAY.room.cue('sign', { ms: reducedNow() ? 200 : Math.round(2.4 * r.B * 1000) });
   }
@@ -668,6 +669,7 @@
     if (el && !el.paused) BDAY.audio.hush(0);
     BDAY.room.cue('black', { ms: 0 });
     BDAY.ui.chrome.mode('off');
+    if (BDAY.cake && BDAY.cake.setCut) BDAY.cake.setCut(true, false);
     if (shotEl) shotEl.classList.add('peak-dark');
     if (shotEl.classList.contains('is-pushed')) BDAY.director.shotState('table', 'normal', { ms: 0 });
     if (!built || pending) build();
@@ -717,6 +719,7 @@
   function prepare() {
     want = { kind: 'glow', bloom: 0.3 };
     paintWant();
+    if (BDAY.cake && BDAY.cake.setCut) BDAY.cake.setCut(true, false);
     BDAY.director.shotState('table', 'receded', { ms: 0 });
     stateFor(null, 'prepared', beat(), null);
   }

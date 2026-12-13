@@ -410,7 +410,7 @@
   font-family: var(--font-hand);
   font-variation-settings: var(--hand-axes);
   font-size: clamp(0.92rem, 2.9vw, 1.04rem);
-  color: var(--c-smoke);
+  color: var(--c-note);
   opacity: 0;
   transform: translateY(6px);
   transition:

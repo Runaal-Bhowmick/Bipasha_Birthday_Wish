@@ -22,21 +22,27 @@
   100%{transform:translate3d(calc(var(--fx, 14px) * -.5), 112vh, 0)}
 }
 
-/* ---- centered window frame above the dock ---- */
+/* ---- centered window frame with instructions + button right beneath it ---- */
 .scene--fog .fog-stage{
   position:absolute;left:0;right:0;
-  top:calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-3));
-  bottom:calc(var(--dock-h) + env(safe-area-inset-bottom) + var(--sp-2));
-  display:grid;place-items:center;
+  top:calc(var(--chrome-h) + env(safe-area-inset-top) + var(--sp-2));
+  bottom:calc(env(safe-area-inset-bottom) + var(--sp-3));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:var(--sp-3);
   padding:0 var(--gutter);
   pointer-events:none;
+}
+
+.scene--fog .fog-below{
+  display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);
+  max-width:var(--measure);text-align:center;
 }
 
 .scene--fog .fog-window{
   position:relative;
   --fog-ar:0.72;
-  width:min(76vw, 360px, calc((100vh - var(--chrome-h) - var(--dock-h) - 56px) * var(--fog-ar)));
-  width:min(76vw, 360px, calc((100dvh - var(--chrome-h) - var(--dock-h) - 56px) * var(--fog-ar)));
+  width:min(76vw, 340px, calc((100vh - var(--chrome-h) - 180px) * var(--fog-ar)));
+  width:min(76vw, 340px, calc((100dvh - var(--chrome-h) - 180px) * var(--fog-ar)));
   aspect-ratio:var(--fog-ar);
   border-radius:var(--r-card);
   border:7px solid #1C2035;
@@ -84,24 +90,25 @@
 /* landscape phones */
 @media (orientation:landscape) and (max-height:500px){
   .scene--fog .fog-stage{
-    right:40%;bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));
+    flex-direction:row;gap:var(--sp-5);
+    bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));
   }
   .scene--fog .fog-window{
-    width:min(44vw, calc((100vh - var(--chrome-h) - 24px) * var(--fog-ar)));
-    width:min(44vw, calc((100dvh - var(--chrome-h) - 24px) * var(--fog-ar)));
+    width:min(40vw, calc((100vh - var(--chrome-h) - 24px) * var(--fog-ar)));
+    width:min(40vw, calc((100dvh - var(--chrome-h) - 24px) * var(--fog-ar)));
   }
 }
 
 @media (prefers-reduced-motion:reduce){
   .scene--fog .fog-flake{animation:none;opacity:0}
   .scene--fog .fog-window.is-peek .fog-canvas{opacity:.08}
-  .scene-ui--fog .fog-gift{animation:none}
+  .scene--fog .fog-gift{animation:none}
 }
 
-.scene-ui--fog .fog-gift{
+.scene--fog .fog-gift{
   animation:fog-heartbeat calc(1050ms * var(--t-scale)) ease-in-out infinite;
 }
-@media (hover:hover){ .scene-ui--fog .fog-gift:hover{animation-play-state:paused} }
+@media (hover:hover){ .scene--fog .fog-gift:hover{animation-play-state:paused} }
 @keyframes fog-heartbeat{
   0%,100%{scale:1}
   14%{scale:1.08}

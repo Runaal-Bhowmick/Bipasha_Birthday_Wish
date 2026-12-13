@@ -4,7 +4,7 @@
    .is-dense, .is-denser, then an inner scroll) and are never cut. The cards never move by themselves. */
 (function (BDAY) {
   'use strict';
-  var DEF, C = null, deck = null, cards = [], timers = [], counter, next, back, off, read, k = 0, fitKey = '';
+  var DEF, C = null, deck = null, cards = [], timers = [], counter, hintEl, off, back, read, k = 0, fitKey = '';
   var RECEDED = 0.96;                                    // the table shot's receded scale (SPEC 2.6 step 1)
 
   function U() { return BDAY.util; }
@@ -198,15 +198,15 @@
     deck.classList.toggle('card-at-end', last);
     if (BDAY.ui.fill(counter, 'card.counter', vars(k), { n: 'b' })) BDAY.ui.show(counter);
     if (last) {
-      BDAY.ui.show(off, { focus: focusPrimary || next.contains(document.activeElement) });
+      if (hintEl) BDAY.ui.hide(hintEl, { instant: true });
+      BDAY.ui.show(off, { focus: focusPrimary });
       if (hasLetter) BDAY.ui.show(read); else conceal(read, off);
-      conceal(next, off);
     } else {
-      BDAY.ui.show(next, { focus: focusPrimary || off.contains(document.activeElement) || read.contains(document.activeElement) });
-      conceal(off, next);
-      conceal(read, next);
+      if (hintEl && BDAY.ui.text(hintEl, 'card.swipeHint')) BDAY.ui.show(hintEl);
+      conceal(off, back && !back.hidden ? back : C.ui);
+      conceal(read, back && !back.hidden ? back : C.ui);
     }
-    if (k > 1) BDAY.ui.show(back); else conceal(back, last ? off : next);
+    if (k > 1) BDAY.ui.show(back); else conceal(back, last ? off : C.ui);
   }
   function arrive(ctx) {
     ctx.phase('card-' + k);
@@ -214,24 +214,30 @@
     announce();
   }
 
-  /* ---- next / back: the top card falls onto the pile, or the pile's top card rises back ---- */
-  function go(ctx, d) {
+  /* ---- next / back: the top card slides/falls onto the pile, or the pile's top card rises back ---- */
+  function go(ctx, d, swipeDir) {
     var n = total(), to = k + d;
     if (k < 1 || to < 1 || to > n) return;
     var i = (d > 0 ? k : to) - 1, moved = cards[i], inDeck = deck.contains(document.activeElement);
     k = to;
-    if (d > 0) moved.scrollTop = 0;
+    if (d > 0) {
+      moved.scrollTop = 0;
+      if (swipeDir) {
+        moved.style.setProperty('--card-fall-x', (swipeDir * 44) + '%');
+        moved.style.setProperty('--card-fall-r', (swipeDir * 14) + 'deg');
+      }
+    }
     if (timers[i]) ctx.cancel(timers[i]);
     moved.setAttribute('data-move', d > 0 ? 'fall' : 'rise');
     layout(k);
     timers[i] = ctx.after(450, function () { timers[i] = 0; moved.removeAttribute('data-move'); });
     BDAY.sfx.play('flip');
-    BDAY.ui.busy([next, back, off, read], 450);
-    controls(d > 0 && k === n);                       // arriving at the last card: focus "Turn off the lights"
+    BDAY.ui.busy([back, off, read], 450);
+    controls(d > 0 && k === n);                       // arriving at the last card: focus final forward button
     arrive(ctx);
     if (inDeck) {
       var top = cards[k - 1];
-      focusTo(top.getAttribute('tabindex') === '0' ? top : k === n ? off : next);
+      focusTo(top.getAttribute('tabindex') === '0' ? top : k === n ? off : C.ui);
     }
     if (d > 0 && k === n && !ctx.reduced && BDAY.sign && typeof BDAY.sign.chaseOnce === 'function') {
       var p = BDAY.sign.chaseOnce();
@@ -258,12 +264,13 @@
     root.appendChild(deck);
 
     counter = el('p', { class: 'counter', hidden: true });
-    next = BDAY.ui.tape('card.next', 'next-card');
+    hintEl = el('p', { class: 'direction', hidden: true });
     off = BDAY.ui.tape('card.lightsOff', 'lights-off');
     back = BDAY.ui.ghost('card.back', 'prev-card');
     read = BDAY.ui.tape('card.readAll', 'read-all', { variant: 'gaffer' });
     ctx.dock.appendChild(counter);
-    ctx.dock.appendChild(el('div', { class: 'card-row' }, next, off, back));
+    ctx.dock.appendChild(hintEl);
+    ctx.dock.appendChild(el('div', { class: 'card-row' }, off, back));
     ctx.dock.appendChild(read);                           // read-all itself is letter.js's global action
 
     ctx.action('next-card', function () { go(ctx, 1); });
@@ -271,16 +278,55 @@
     ctx.action('open-river', function () { ctx.next(); });
     ctx.action('lights-off', function () { ctx.next(); });
 
-    /* the card itself: a tap is "next", a swipe left / right is next / back; both end in the button's click
-       (ui.swipe swallows the native click that ends a mouse swipe, never trigger()'s own) */
-    BDAY.ui.swipe(deck, {
-      onLeft: function () { BDAY.ui.trigger('next-card'); },
-      onRight: function () { BDAY.ui.trigger('prev-card'); }
+    /* Cards advance strictly by sliding/swiping left or right (never by tapping).
+       Live pointer drag moves the top card with the finger and releases past threshold to advance. */
+    var dragState = { id: null, sx: 0, sy: 0, dx: 0, locked: false, card: null };
+    function resetDrag(c) {
+      if (!c) return;
+      c.classList.remove('is-dragging');
+      c.style.translate = '';
+      c.style.rotate = '';
+    }
+    ctx.listen(deck, 'pointerdown', function (e) {
+      if (!ctx.isCurrent() || dragState.id !== null || k >= total()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var top = cards[k - 1];
+      if (!top || !top.contains(e.target)) return;
+      dragState.id = e.pointerId;
+      dragState.sx = e.clientX;
+      dragState.sy = e.clientY;
+      dragState.dx = 0;
+      dragState.locked = false;
+      dragState.card = top;
     });
-    ctx.listen(deck, 'click', function (e) {
-      var c = e.target && e.target.closest ? e.target.closest('.cue-card') : null;
-      if (c && c.getAttribute('data-pos') === 'top') BDAY.ui.trigger('next-card');
+    ctx.listen(deck, 'pointermove', function (e) {
+      if (e.pointerId !== dragState.id || !dragState.card) return;
+      var dx = e.clientX - dragState.sx, dy = e.clientY - dragState.sy;
+      if (!dragState.locked) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dy) > Math.abs(dx)) { dragState.id = null; dragState.card = null; return; }
+        dragState.locked = true;
+        dragState.card.classList.add('is-dragging');
+        try { deck.setPointerCapture(dragState.id); } catch (x) { /* ignore */ }
+      }
+      dragState.dx = dx;
+      if (!ctx.reduced) {
+        dragState.card.style.translate = Math.round(dx) + 'px 0px';
+        dragState.card.style.rotate = (dx * 0.045).toFixed(2) + 'deg';
+      }
     });
+    var endDrag = function (e) {
+      if (e.pointerId !== dragState.id) return;
+      var c = dragState.card, dx = dragState.dx, wasLocked = dragState.locked;
+      dragState.id = null; dragState.card = null; dragState.locked = false; dragState.dx = 0;
+      try { deck.releasePointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+      resetDrag(c);
+      if (e.type !== 'pointercancel' && wasLocked && Math.abs(dx) >= 48) {
+        go(ctx, 1, dx > 0 ? 1 : -1);
+      }
+    };
+    ctx.listen(deck, 'pointerup', endDrag);
+    ctx.listen(deck, 'pointercancel', endDrag);
     /* fit again once his hand has loaded (or arrives late) */
     var refit = function () { fitKey = ''; if (ctx.isCurrent()) relayout(true); };
     if (BDAY.fonts && BDAY.fonts.ready && typeof BDAY.fonts.ready.then === 'function') {
@@ -307,10 +353,10 @@
     ctx.dock.style.opacity = '';
     deck.style.opacity = '0';                            // card 1 rises into the spot at 0.4 s
     instant(function () {
-      cards.forEach(function (c, i) { c.removeAttribute('data-move'); timers[i] = 0; });
+      cards.forEach(function (c, i) { c.classList.remove('is-dragging'); c.style.translate = ''; c.style.rotate = ''; c.removeAttribute('data-move'); timers[i] = 0; });
       layout(1);
     });
-    [counter, next, off, back, read].forEach(function (n) { n.hidden = true; });
+    [counter, hintEl, off, back, read].forEach(function (n) { if (n) n.hidden = true; });
     relayout(false);
     BDAY.room.cue('spot');
     if (BDAY.sign && typeof BDAY.sign.glow === 'function') BDAY.sign.glow(0.3);   // one static frame behind the cards
@@ -343,10 +389,10 @@
     ctx.dock.style.opacity = '';
     deck.style.opacity = '0';
     instant(function () {
-      cards.forEach(function (c, i) { c.removeAttribute('data-move'); c.scrollTop = 0; timers[i] = 0; });
+      cards.forEach(function (c, i) { c.classList.remove('is-dragging'); c.style.translate = ''; c.style.rotate = ''; c.removeAttribute('data-move'); c.scrollTop = 0; timers[i] = 0; });
       layout(1);
     });
-    [counter, next, off, back, read].forEach(function (n) { n.hidden = true; });
+    [counter, hintEl, off, back, read].forEach(function (n) { if (n) n.hidden = true; });
     BDAY.state.card = { n: 0, total: total() };
   }
 
