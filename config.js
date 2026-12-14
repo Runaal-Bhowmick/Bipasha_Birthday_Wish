@@ -59,7 +59,7 @@ window.BDAY_CONFIG = {
     { src: "assets/images/photo2.jpg", caption: "" },
     // { src: "assets/images/photo3.jpg", caption: "" },
   ],
-  fogPhoto: "assets/images/photo1.jpg",   // picture hidden under the steamy fog window
+  fogPhoto: "assets/images/Fog_Collage.jpg",   // picture hidden under the steamy fog window
 
   /* ---------- 6. Music ----------------------------------------------------- */
   music: {
