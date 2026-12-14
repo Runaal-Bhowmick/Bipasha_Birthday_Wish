@@ -63,7 +63,11 @@
 .proj-rim{fill:none;stroke:rgba(var(--rgb-tungsten), .5)}
 .proj-pilot{fill:var(--c-tungsten)}
 
-/* ---- the dock: a caption steps down one size before it wraps past three lines (never cut) ---- */
+/* ---- the dock: lifted into the lower third so Next photo sits right beneath the projector ---- */
+.scene-ui--projector .dock{bottom:clamp(60px, 12vh, 116px);bottom:clamp(60px, 12dvh, 116px);padding-bottom:var(--sp-3)}
+@media (orientation:landscape) and (max-height:500px){
+  .scene-ui--projector .dock{bottom:0;padding-bottom:max(var(--sp-5), calc(env(safe-area-inset-bottom) + var(--sp-3)))}
+}
 .scene-ui--projector .proj-caption{width:100%}
 .scene-ui--projector .proj-caption.proj-caption--step{font-size:var(--step-0)}
 

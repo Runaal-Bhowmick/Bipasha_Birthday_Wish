@@ -140,7 +140,7 @@
     return out;
   }
   function layout(ctx) {
-    var W = window.innerWidth || 390, H = window.innerHeight || 844, m = measure(ctx), gap = W >= 600 ? 24 : 16;
+    var W = window.innerWidth || 390, H = window.innerHeight || 844, m = measure(ctx), gap = W >= 600 ? 16 : 8;
     if (m.grid) grid(row, m.grid);
     var side = m.width > 0 && m.left > W * 0.45; /* landscape phones: the dock is a right-hand column */
     wall.style.setProperty('--proj-dock', side ? 'calc(var(--sp-3) + env(safe-area-inset-bottom))' : Math.round(H - m.top + gap) + 'px');
@@ -154,8 +154,8 @@
     [TITLE_R].concat(BDAY.photos.list().map(function (e) { return clampR(e.ratio); })).forEach(function (q) {
       hmax = Math.max(hmax, Math.min(maxW / q, maxH));
     });
-    /* the optical centre is fixed: the tallest frame leaves beamLen of beam; a shorter one, a longer beam */
-    var top0 = Math.max(0, (Hw - hmax - beamLen - below) / 2), cy = top0 + hmax / 2, lensY = top0 + hmax + beamLen;
+    /* the optical centre sits close enough above the dock so the tape stays right under the projector */
+    var top0 = Math.max(0, (Hw - hmax - beamLen - below) * 0.88), cy = top0 + hmax / 2, lensY = top0 + hmax + beamLen;
     geo = { Ww: Ww, Hw: Hw, left: r.left, top: r.top, maxW: maxW, cy: cy, lensY: lensY, mw: mw, mh: mh,
       hcap: Math.min(maxH, 2 * cy, 2 * (lensY - 56 - cy)) };
     machine.style.width = mw + 'px';

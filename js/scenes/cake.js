@@ -173,9 +173,9 @@
     '<path d="M31 32H58L55 40H28Z" fill="#FFF1D6"/>' +
     '<path d="M43 32.9c2.2 2.3 2.7 4.3.7 6.3-2-.5-3.1-2.1-.7-6.3Z" fill="#E8577B"/></g></svg>';
   var MATCH_ARROW = '<svg viewBox="0 0 72 56" aria-hidden="true" focusable="false">' +
-    '<path d="M12 10 C22 4 36 8 34 19 C32 28 19 27 21 19 C23 11 41 12 49 25 C53 32 52 41 49 48" ' +
+    '<path d="M8 46 C18 50 32 45 29 34 C26 24 15 27 19 35 C23 43 42 35 50 12" ' +
       'fill="none" stroke="#FFB25B" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 3.5"/>' +
-    '<path d="M41 42 L49 50 L56 41" fill="none" stroke="#FFF1D6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M42 17 L50 8 L57 18" fill="none" stroke="#FFF1D6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
   '</svg>';
 
   /* ---- candles: plain twisted candles in a gentle arc, or one number candle per digit ---- */
