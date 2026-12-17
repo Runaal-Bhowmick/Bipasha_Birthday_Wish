@@ -89,6 +89,32 @@
     return list.map(function (c) { return str(c).trim(); })
       .filter(function (c) { return !!c && /^[#a-z0-9(),.%\s-]+$/i.test(c); });
   }
+  function asciiPortrait(v, fallbackPortrait) {
+    var src = '', base = v && typeof v === 'object' ? v : {};
+    if (typeof v === 'string') src = v.trim();
+    else src = str(base.src).trim();
+    if (!src) src = fallbackPortrait || '';
+    var eyes = Array.isArray(base.eyes) ? base.eyes.filter(function (e) {
+      return e && typeof e.x === 'number' && typeof e.y === 'number';
+    }).map(function (e) {
+      return { x: e.x, y: e.y, w: typeof e.w === 'number' ? e.w : 0.06, h: typeof e.h === 'number' ? e.h : 0.03 };
+    }) : [];
+    var f = base.face && typeof base.face === 'object' ? base.face : null;
+    var face = f && typeof f.x === 'number' && typeof f.y === 'number'
+      ? { x: f.x, y: f.y, w: typeof f.w === 'number' ? f.w : 0.16, h: typeof f.h === 'number' ? f.h : 0.25 }
+      : { x: 0.5, y: 0.38, w: 0.16, h: 0.25 };
+    var w = base.wind && typeof base.wind === 'object' ? base.wind : null;
+    var wind = { x: w && typeof w.x === 'number' ? w.x : 1, y: w && typeof w.y === 'number' ? w.y : -0.15 };
+    return {
+      src: src,
+      eyes: eyes,
+      face: face,
+      wind: wind,
+      body: Array.isArray(base.body) ? base.body : [],
+      hand: Array.isArray(base.hand) ? base.hand : [],
+      fingers: Array.isArray(base.fingers) ? base.fingers : []
+    };
+  }
 
   /* ---- photos (5.3) + the ?photos / ?shapes test hooks (6.7) ---- */
   var RATIOS = [[16, 9], [3, 4], [1, 1], [9, 16], [21, 9], [4, 5], [2, 3], [3, 2]];
@@ -212,6 +238,7 @@
     out.cakeColors = safe(function () { return cakeColors(r.cakeColors); }, []);
     out.photos = safe(function () { return photos(r.photos, p); }, []);
     out.fogPhoto = safe(function () { return str(r.fogPhoto).trim(); }, '');
+    out.asciiPortrait = safe(function () { return asciiPortrait(r.asciiPortrait, out.portrait); }, asciiPortrait(null, out.portrait));
     out.music = safe(function () { return music(r.music, p); }, music({}, {}));
     var msg = safe(function () { return message(r.message, p.lines); }, { lines: [], cards: [] });
     if (!msg.cards.length && p.lines == null && r.blankCards > 0) {

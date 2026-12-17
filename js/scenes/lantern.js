@@ -303,7 +303,7 @@
 
   BDAY.scene('lantern', {
     phases: ['typing', 'rising', 'sky'],
-    entry: { action: 'open-lantern', label: 'projector.toLantern', via: 'dip' },
+    entry: { action: 'open-lantern', label: 'ascii.toLantern', via: 'dip' },
     mount: mount,
     enter: enter,
     exit: exit,

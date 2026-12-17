@@ -55,11 +55,27 @@ window.BDAY_CONFIG = {
   // example line below, remove the // in front of it and change the file name.
   // To remove a photo, delete its line.
   photos: [
-    { src: "assets/images/photo1.jpg", caption: "" },
-    { src: "assets/images/photo2.jpg", caption: "" },
-    // { src: "assets/images/photo3.jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Bipasha (1).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Bipasha (2).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Bipasha (3).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Bipasha (4).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Bipasha (5).jpg", caption: "" },
   ],
   fogPhoto: "assets/images/Fog_Collage.jpg",   // picture hidden under the steamy fog window
+  asciiPortrait: {                             // living ASCII portrait scene (after projector)
+    src: "assets/images/Bipasha Images/Bipasha (6).jpg",
+    eyes: [
+      { x: 0.422, y: 0.352, w: 0.044, h: 0.024 },
+      { x: 0.478, y: 0.338, w: 0.044, h: 0.024 }
+    ],
+    face: { x: 0.456, y: 0.375, w: 0.095, h: 0.125 },
+    wind: { x: -0.9, y: -0.15 },
+    body: [
+      [[0.46, 0.48], [0.76, 0.46], [0.79, 1.0], [0.32, 1.0]]
+    ],
+    hand: [],
+    fingers: []
+  },
 
   /* ---------- 6. Music ----------------------------------------------------- */
   music: {
@@ -183,8 +199,17 @@ window.BDAY_CONFIG = {
       counter: "Photo {n} / {total}",
       photoAlt: "Photo {n} of {total}",
       captionHint: "(add a caption in config.js)",        // only seen with ?preview
+      toAscii: "See you in lights",
       toLantern: "Release a wish lantern",
       bringCake: "Bring out the cake"
+    },
+    ascii: {                                              // scene 6: animated ASCII portrait
+      prompt: "Every pixel made of light — move across or tap to ripple.",
+      replay: "Replay",
+      paperMode: "Paper look",
+      darkMode: "Dark glow",
+      toLantern: "Release a wish lantern",
+      canvasAria: "Animated ASCII portrait of {name}"
     },
     lantern: {                                            // scene 4: wish lantern
       prompt: "Write a wish for the night sky.",

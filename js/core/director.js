@@ -2,14 +2,15 @@
    Scenes, transitions (dip / cut / recede), the slate, error isolation and the failsafe tape. */
 (function (BDAY) {
   'use strict';
-  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'lantern', 'cake', 'peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift', 'ending'];
+  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'ascii', 'lantern', 'cake', 'peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift', 'ending'];
   var ENTRY = {
     headphones: { action: 'replay', label: 'curtain.replay', via: 'dip' },
     dark: { action: 'enter-room', label: 'headphones.ready', via: 'dip' },
     record: { action: 'play-record', label: 'dark.playRecord', via: 'dip' },
     calendar: { action: 'open-calendar', label: 'record.toCalendar', via: 'dip' },
     projector: { action: 'projector-on', label: 'calendar.celebrate', via: 'dip' },
-    lantern: { action: 'open-lantern', label: 'projector.toLantern', via: 'dip' },
+    ascii: { action: 'open-ascii', label: 'projector.toAscii', via: 'dip' },
+    lantern: { action: 'open-lantern', label: 'ascii.toLantern', via: 'dip' },
     cake: { action: 'bring-cake', label: 'lantern.bringCake', via: 'dip' },
     peak: { action: 'blow', label: 'cake.hold', via: 'cut' },
     card: { action: 'open-card', label: 'peak.openCard', via: 'recede' },
@@ -23,7 +24,7 @@
   var PHASES = { headphones: ['waiting', 'ready'],
     dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'],
     calendar: ['opening', 'flipping', 'december', 'birthday'],
-    projector: ['slide-0'], lantern: ['typing', 'rising', 'sky'],
+    projector: ['slide-0'], ascii: ['revealing', 'alive'], lantern: ['typing', 'rising', 'sky'],
     cake: ['build', 'unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
     peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'],
     river: ['floating'], curtain: ['fading', 'ghost'], fog: ['fogged', 'clearing'],
@@ -47,7 +48,7 @@
     return { action: e.action || b.action, label: e.label || b.label, via: e.via || b.via };
   }
   function available(id) {
-    var d = def(id), dflt = id === 'projector' ? BDAY.photos.count() > 0 : id === 'card' ? !!(BDAY.cfg.cards && BDAY.cfg.cards.length) : true;
+    var d = def(id), dflt = id === 'projector' ? BDAY.photos.count() > 0 : id === 'ascii' ? !!(BDAY.cfg.asciiPortrait && BDAY.cfg.asciiPortrait.src) : id === 'card' ? !!(BDAY.cfg.cards && BDAY.cfg.cards.length) : true;
     if (typeof d.available !== 'function') return dflt;
     try { return !!d.available(BDAY.cfg); } catch (err) { fault(id, err); return dflt; }
   }

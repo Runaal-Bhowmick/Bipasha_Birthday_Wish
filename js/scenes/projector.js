@@ -411,6 +411,7 @@
       ui.onAction('projector-on', function () { BDAY.sfx.play('kachunk'); });
       ctx.action('next-photo', function () { go(ctx, 1); });
       ctx.action('prev-photo', function () { go(ctx, -1); });
+      ctx.action('open-ascii', function () { ctx.next(); });
       ctx.action('open-lantern', function () { ctx.next(); });
       ctx.action('bring-cake', function () { ctx.next(); });
       ctx.action('skip-photos', function () { ctx.next(); });
