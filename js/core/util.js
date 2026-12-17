@@ -155,7 +155,7 @@
     try {
       var s = f.format(date instanceof Date ? date : now());
       /* a time never breaks between its digits and AM/PM ("11:57 / AM"): no-break spaces inside it */
-      return kind === 'time' ? s.replace(/[\s ]+/g, ' ') : s;
+      return kind === 'time' ? s.replace(/[\s\u202F]+/g, '\u00A0') : s;
     } catch (e) { return ''; }
   }
 

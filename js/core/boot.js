@@ -2,7 +2,7 @@
 (function (BDAY) {
   'use strict';
   var CORE = ['util', 'cfg', 't', 'notes', 'photos', 'clock', 'perf', 'audio', 'sfx', 'mic', 'fx', 'room', 'ui',
-    'countdown', 'analytics', 'director', 'scene', 'fonts', 'params', 'env'];
+    'countdown', 'director', 'scene', 'fonts', 'params', 'env'];
 
   function report(err) {
     if (BDAY.util && BDAY.util.fault) BDAY.util.fault('boot', err); else console.error('[boot]', err);
@@ -27,11 +27,14 @@
       if (el.parentNode) el.parentNode.removeChild(el);
     });
   }
-  function broken() {
+  function broken(reason) {
     dismissLoader(true);
     var p = document.querySelector('.panel-note--broken');
-    if (p) p.removeAttribute('hidden');
-    console.error('[boot] config.js did not run: look for a typo');
+    if (p) {
+      if (reason && p.firstElementChild) p.firstElementChild.textContent = reason;
+      p.removeAttribute('hidden');
+    }
+    console.error('[boot] startup halted:', reason || 'config.js did not run');
   }
   function hud() {
     var el = BDAY.util.el('pre', { class: 'debug-hud', 'aria-hidden': 'true' });
@@ -91,8 +94,16 @@
   async function boot() {
     var startedAt = Date.now();
     /* 1. config and core present? */
-    if (!window.BDAY_CONFIG || typeof window.BDAY_CONFIG !== 'object' || Array.isArray(window.BDAY_CONFIG) ||
-      CORE.some(function (m) { return !BDAY[m]; })) { broken(); return; }
+    if (!window.BDAY_CONFIG || typeof window.BDAY_CONFIG !== 'object' || Array.isArray(window.BDAY_CONFIG)) {
+      broken();
+      return;
+    }
+    var missingCore = CORE.filter(function (m) { return !BDAY[m]; });
+    if (missingCore.length) {
+      console.error('[boot] missing core modules:', missingCore.join(', '));
+      broken('A page script failed to load (' + missingCore.join(', ') + '). Disable any script blocker or reload the page.');
+      return;
+    }
     window.addEventListener('error', function (e) { BDAY.util.fault('uncaught', e.error || e.message); });
     window.addEventListener('unhandledrejection', function (e) { BDAY.util.fault('uncaught', e.reason); });
     var root = document.documentElement, p = BDAY.params;
@@ -139,7 +150,11 @@
        is still recorded. */
     await realWait(1200);
     step(function () {
-      var go = function () { step(function () { BDAY.analytics.init(); }); };
+      var go = function () {
+        step(function () {
+          if (BDAY.analytics && typeof BDAY.analytics.init === 'function') BDAY.analytics.init();
+        });
+      };
       if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(go, { timeout: 3000 });
       else go();
     });
