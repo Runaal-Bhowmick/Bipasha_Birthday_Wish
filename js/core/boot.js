@@ -62,13 +62,13 @@
       words(['lock.unlockBtn', 'lock.unlockReadyBtn',
         'headphones.title', 'headphones.volumeLevel', 'headphones.fullscreenReq', 'headphones.fullscreen', 'headphones.fullscreenOn', 'headphones.ready',
         'dark.cordLabel', 'dark.playRecord', 'record.toCalendar', 'record.projectorOn', 'calendar.celebrate',
-        'calendar.mondayJoke', 'calendar.birthday', 'fog.toProjector',
+        'calendar.mondayJoke', 'calendar.birthday',
         'projector.next', 'projector.toAscii', 'projector.toLantern',
         'projector.bringCake', 'ascii.replay', 'ascii.paperMode', 'ascii.darkMode', 'ascii.toLantern',
         'lantern.release', 'lantern.bringCake', 'cake.buildLine', 'cake.addLayer', 'cake.layerCounter', 'cake.buildHint', 'cake.strike',
         'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.swipeHint', 'card.toRiver', 'card.lightsOff', 'card.readAll',
-        'river.lightsOff', 'curtain.toFog', 'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
-        'fog.toGift', 'sleigh.label', 'mascot.say', 'mascot.blush', 'mascot.dance', 'mascot.cheer',
+        'river.lightsOff', 'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
+        'sleigh.label', 'mascot.say', 'mascot.blush', 'mascot.dance', 'mascot.cheer',
         'gift.open', 'gift.play', 'gift.toEnding', 'ending.line1', 'ending.line2', 'letter.save', 'letter.heading']);
     var script = [c.name, c.nickname, c.from].join(' ');
     return [

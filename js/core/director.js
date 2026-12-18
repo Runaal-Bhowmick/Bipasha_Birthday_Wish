@@ -2,7 +2,7 @@
    Scenes, transitions (dip / cut / recede), the slate, error isolation and the failsafe tape. */
 (function (BDAY) {
   'use strict';
-  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'ascii', 'lantern', 'lily', 'cake', 'peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift', 'ending'];
+  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'ascii', 'lantern', 'lily', 'cake', 'peak', 'card', 'river', 'curtain', 'sleigh', 'gift', 'ending'];
   var ENTRY = {
     headphones: { action: 'replay', label: 'curtain.replay', via: 'dip' },
     dark: { action: 'enter-room', label: 'headphones.ready', via: 'dip' },
@@ -17,8 +17,7 @@
     card: { action: 'open-card', label: 'peak.openCard', via: 'recede' },
     river: { action: 'open-river', label: 'card.toRiver', via: 'dip' },
     curtain: { action: 'lights-off', label: 'river.lightsOff', via: 'cut' },
-    fog: { action: 'open-fog', label: 'curtain.toFog', via: 'dip' },
-    sleigh: { action: 'open-sleigh', label: 'fog.toGift', via: 'dip' },
+    sleigh: { action: 'open-sleigh', label: 'curtain.toGift', via: 'dip' },
     gift: { action: 'to-gift', label: 'sleigh.toGift', via: 'dip' },
     ending: { action: 'finish-show', label: 'gift.toEnding', via: 'dip' }
   };
@@ -29,7 +28,7 @@
     lily: ['growing', 'bloomed'],
     cake: ['build', 'unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
     peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'],
-    river: ['floating'], curtain: ['fading', 'ghost'], fog: ['fogged', 'clearing'],
+    river: ['floating'], curtain: ['fading', 'ghost'],
     sleigh: ['crossing', 'dropping', 'landed'], gift: ['closed', 'opening', 'opened'],
     ending: ['glowing', 'settled'] };
   var KEYS = { projector: { next: 'next-photo', prev: 'prev-photo' }, card: { next: 'next-card', prev: 'prev-card', space: 'next-card' } };
@@ -338,7 +337,7 @@
       setBusy(true);
       var exitP = from ? leave(from, 'cake', 'dip') : Promise.resolve();
       await BDAY.room.dim(true);
-      resetAll(['peak', 'card', 'river', 'curtain', 'fog', 'sleigh', 'gift', 'ending'], 'relight');
+      resetAll(['peak', 'card', 'river', 'curtain', 'sleigh', 'gift', 'ending'], 'relight');
       BDAY.fx.clear();
       BDAY.audio.hush(0);
       BDAY.emit('reset', { kind: 'relight' });

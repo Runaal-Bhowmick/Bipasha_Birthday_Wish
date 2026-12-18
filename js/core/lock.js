@@ -328,7 +328,7 @@
 
   function waitForUnlock() {
     armed = true;
-    if (!shouldShow() || unlocked) return Promise.resolve();
+    if (!shouldShow() || revealing) return Promise.resolve();
     var lc = lockCfg();
     var nowMs = BDAY.util.now().getTime();
     if (!lc || nowMs >= lc.revealAt.getTime()) {

@@ -67,7 +67,6 @@ window.BDAY_CONFIG = {
     { src: "assets/images/Bipasha Images/Projector Images/Bipasha (13).jpg", caption: "" },
     { src: "assets/images/Bipasha Images/Projector Images/Bipasha (17).jpg", caption: "" },
   ],
-  fogPhoto: "assets/images/Fog_Collage.jpg",   // picture hidden under the steamy fog window
   asciiPortrait: {                             // living ASCII portrait scene (after projector)
     src: "assets/images/Bipasha Images/ASCII Image/Bipasha (7).jpg",
     eyes: [
@@ -213,13 +212,6 @@ window.BDAY_CONFIG = {
         "Dec: almost there…"
       ]
     },
-    fog: {                                                // scene 10: snowy fog window
-      prompt: "Drag your finger across the window to wipe away the fog.",
-      hint: "(Keep wiping to see the picture — stop and it’ll fog back over.)",
-      toGift: "A gift for you",
-      toProjector: "Turn on the projector",
-      windowAria: "Snowy, steamy window. Drag to wipe away the fog."
-    },
     sleigh: {                                             // scene 11: sleigh delivery
       note: "(Special delivery incoming...)",
       label: "Bipasha's birthday: priority delivery",
@@ -356,7 +348,6 @@ window.BDAY_CONFIG = {
       title: "Happy birthday, {name}.",
       playbill: "Opening night · {date} · {time}",
       credit: "Lights, music and words by {from}.",
-      toFog: "Look out the window",
       toGift: "A gift for you",
       replay: "Start from the top",
       relight: "or light the candles again",

@@ -191,7 +191,7 @@
 
   BDAY.scene('sleigh', {
     phases: ['crossing', 'dropping', 'landed'],
-    entry: { action: 'open-sleigh', label: 'fog.toGift', via: 'dip' },
+    entry: { action: 'open-sleigh', label: 'curtain.toGift', via: 'dip' },
     mount: mount,
     enter: enter,
     exit: exit,

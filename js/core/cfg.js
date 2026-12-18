@@ -247,7 +247,6 @@
     out.cakeLayers = safe(function () { return cakeLayers(r.cakeLayers); }, 4);
     out.cakeColors = safe(function () { return cakeColors(r.cakeColors); }, []);
     out.photos = safe(function () { return photos(r.photos, p); }, []);
-    out.fogPhoto = safe(function () { return str(r.fogPhoto).trim(); }, '');
     out.asciiPortrait = safe(function () { return asciiPortrait(r.asciiPortrait, out.portrait); }, asciiPortrait(null, out.portrait));
     out.music = safe(function () { return music(r.music, p); }, music({}, {}));
     var msg = safe(function () { return message(r.message, p.lines); }, { lines: [], cards: [] });

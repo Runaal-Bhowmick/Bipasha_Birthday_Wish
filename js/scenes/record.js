@@ -146,7 +146,6 @@
       root.appendChild(R.stage);
       var go = function () { ctx.next(); };
       ctx.action('open-calendar', go);
-      ctx.action('open-fog', go);
       ctx.action('projector-on', go);
       ctx.action('open-lantern', go);
       ctx.action('bring-cake', go);
