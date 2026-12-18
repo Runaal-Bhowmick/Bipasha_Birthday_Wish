@@ -2,7 +2,7 @@
 (function (BDAY) {
   'use strict';
   var CORE = ['util', 'cfg', 't', 'notes', 'photos', 'clock', 'perf', 'audio', 'sfx', 'mic', 'fx', 'room', 'ui',
-    'countdown', 'director', 'scene', 'fonts', 'params', 'env'];
+    'countdown', 'lock', 'director', 'scene', 'fonts', 'params', 'env'];
 
   function report(err) {
     if (BDAY.util && BDAY.util.fault) BDAY.util.fault('boot', err); else console.error('[boot]', err);
@@ -59,7 +59,8 @@
     var calCaps = c.ui && c.ui.calendar && Array.isArray(c.ui.calendar.captions) ? c.ui.calendar.captions.join(' ') : '';
     var blessings = c.ui && c.ui.river && Array.isArray(c.ui.river.blessings) ? c.ui.river.blessings.join(' ') : '';
     var hand = c.lines.join(' ') + ' ' + calCaps + ' ' + blessings + ' ' + c.photos.map(function (p) { return p.caption; }).join(' ') + ' ' +
-      words(['headphones.title', 'headphones.volumeLevel', 'headphones.fullscreenReq', 'headphones.fullscreen', 'headphones.fullscreenOn', 'headphones.ready',
+      words(['lock.unlockBtn', 'lock.unlockReadyBtn',
+        'headphones.title', 'headphones.volumeLevel', 'headphones.fullscreenReq', 'headphones.fullscreen', 'headphones.fullscreenOn', 'headphones.ready',
         'dark.cordLabel', 'dark.playRecord', 'record.toCalendar', 'record.projectorOn', 'calendar.celebrate',
         'calendar.mondayJoke', 'calendar.birthday', 'fog.toProjector',
         'projector.next', 'projector.toAscii', 'projector.toLantern',
@@ -76,7 +77,7 @@
       { spec: '700 1em "Courier Prime"', text: script, family: 'Courier Prime' },
       { spec: 'italic 400 1em "Courier Prime"', text: script, family: 'Courier Prime' },
       { spec: '700 1em "Shantell Sans"', text: hand, family: 'Shantell Sans' },
-      { spec: '400 1em "Shrikhand"', text: words(['peak.title', 'curtain.title', 'ending.title']), family: 'Shrikhand' }
+      { spec: '400 1em "Shrikhand"', text: words(['lock.title', 'peak.title', 'curtain.title', 'ending.title']), family: 'Shrikhand' }
     ];
   }
   async function panels() {
@@ -138,11 +139,16 @@
     step(function () { BDAY.director.init(); });
     step(function () { BDAY.emit('boot'); });
     if (p.debug) step(hud);
+    /* 7b. place the closed-curtain lock screen under the startup loader when active */
+    var lockOn = BDAY.lock && BDAY.lock.shouldShow();
+    if (lockOn) step(function () { BDAY.lock.show(); });
     /* 8. keep the startup loader running until document, fonts and photos finish loading */
     await Promise.all([windowLoaded(), BDAY.fonts.ready, BDAY.photos.ready]);
     var minHold = p.fast ? 0 : Math.max(0, 650 - (Date.now() - startedAt));
     if (minHold > 0) await realWait(minHold);
     await dismissLoader(!!p.fast);
+    /* 8b. wait at the closed-curtain gate until unlocked (12:00 AM tap or 12:02 AM auto-reveal) */
+    if (lockOn) await BDAY.lock.wait();
     /* 9. rehearsal panels, then the show */
     try { await panels(); } catch (err) { report(err); }
     step(function () { BDAY.director.start(); });

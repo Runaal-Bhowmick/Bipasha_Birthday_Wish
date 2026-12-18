@@ -60,6 +60,15 @@
     pending.push([noteKey || 'replyRefused', {}]);
     return '';
   }
+  function lockScreen(v, bday) {
+    if (!v || typeof v !== 'object' || v.enabled === false) return null;
+    var u = BDAY.util.parseDate(v.unlockAt);
+    var rv = BDAY.util.parseDate(v.revealAt);
+    if (!u && bday) u = new Date(bday.getFullYear(), bday.getMonth(), bday.getDate(), 0, 0, 0);
+    if (!u) return null;
+    if (!rv) rv = new Date(u.getTime() + 120000);
+    return { enabled: true, unlockAt: u, revealAt: rv, devBypass: !!v.devBypass, devPassword: str(v.devPassword) };
+  }
   function birthday(v) {
     var s = str(v).trim();
     if (!s) return null;
@@ -229,6 +238,7 @@
     out.giftVideo = safe(function () { return str(r.giftVideo).trim(); }, '');
     out.giftLink = safe(function () { return safeLink(p.gift != null ? p.gift : r.giftLink, 'giftRefused'); }, '');
     out.birthday = safe(function () { return birthday(p.date != null ? p.date : r.birthdayDate); }, null);
+    out.lockScreen = safe(function () { return lockScreen(r.lockScreen, out.birthday); }, null);
     out.age = safe(function () {
       var a = num(p.age != null ? p.age : r.age);
       return a !== null && a === Math.floor(a) && a >= 1 && a <= 999 ? a : null;
@@ -280,7 +290,7 @@
   function value(name, vars) { return vars && has(vars, name) ? vars[name] : globals[name]; }
   /* every {word} the page fills in (config.js lists the first nine above ui; the rest are the notes') */
   var WORDS = { name: 1, nickname: 1, from: 1, lights: 1, age: 1, time: 1, date: 1, n: 1, total: 1,
-    scene: 1, file: 1, seconds: 1, value: 1, key: 1, word: 1 };
+    scene: 1, file: 1, seconds: 1, value: 1, key: 1, word: 1, countdown: 1 };
   /* init: a {word} the page doesn't know (a typo, or a translated {nama}) gets a rehearsal note */
   function scanWords(o, path, depth) {
     if (!o || typeof o !== 'object' || depth > 6) return;

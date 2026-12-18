@@ -34,10 +34,17 @@ window.BDAY_CONFIG = {
   giftLink: "https://youtu.be/zEenUSNHwaU",       // fallback link if giftVideo is ""
 
   /* ---------- 3. Dates and clocks ----------------------------------------- */
-  birthdayDate: "",      // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
+  birthdayDate: "2026-12-28", // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
                          // Before midnight of that day the page stays locked and shows
                          // a countdown. "" = never locked.
                          // Testing? Open index.html?preview to skip the lock.
+  lockScreen: {
+    enabled: true,
+    unlockAt: "2026-12-28T00:00:00",   // 28 Dec 2026, 12:00 AM (Unlock Gift stays locked before this)
+    revealAt: "2026-12-28T00:02:00",   // 28 Dec 2026, 12:02 AM (curtains part & reveal full website)
+    devBypass: true,                   // temporary developer preview button (set false to remove)
+    devPassword: "HBB"                 // password required by the developer bypass button
+  },
   locale: "en-US",       // how dates are written: "en-US", "en-GB", "id-ID", ...
   clock: "12h",          // "12h" shows 12:03 AM, "24h" shows 00:03
 
@@ -115,6 +122,35 @@ window.BDAY_CONFIG = {
       soundHint: "(Sound on, if you can)",
       pauseMusic: "Pause music",
       playMusic: "Play music"
+    },
+    lock: {                                               // opening curtain lock screen before Dec 28 12:00 AM
+      kicker: "OPENING NIGHT · DECEMBER 28, 2026",
+      title: "For {name}, at midnight.",
+      subtitle: "The curtains stay sealed until 28th December, 12:00 AM.",
+      subtitleUnlocked: "It’s 12:00 AM! Tap Unlock Gift — or wait till 12:02 AM for the curtains to part.",
+      subtitleRevealing: "It’s 12:02 AM — curtains up!",
+      unlockBtn: "Unlock Gift",
+      unlockReadyBtn: "Open the Curtains",
+      daysLabel: "Days",
+      hoursLabel: "Hours",
+      minsLabel: "Mins",
+      secsLabel: "Secs",
+      targetNote: "Unlocks at 12:00 AM · Full reveal at 12:02 AM",
+      revealCountdown: "Curtains open automatically in {countdown}",
+      devBypass: "Dev Preview · Bypass Lock",
+      devPlaceholder: "Developer password",
+      devSubmit: "Go",
+      devWrong: "Wrong password.",
+      hurryMessages: [
+        "Why such a hurry, {name}? Great surprises take a little midnight suspense!",
+        "Whoa, hold on! It’s not 28th December 12:00 AM yet — no peeking behind the curtains!",
+        "Easy there! Someone’s still lighting the candles behind these curtains.",
+        "Nice try! This golden lock refuses to budge before midnight.",
+        "Patience! Still {countdown} left until the gift can be unlocked.",
+        "Attempting early entry? The magic bow just tied itself tighter until 12:00 AM!",
+        "Even the delivery sleigh won’t land before December 28 hits 12:00 AM!",
+        "Keep tapping if you want, {name} — this lock only listens to the clock!"
+      ]
     },
     countdown: {                                          // only if birthdayDate is in the future
       slug: "INT. A DARK ROOM — NOT YET",
