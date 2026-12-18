@@ -241,10 +241,16 @@
       }
     });
     ctx.action('release-lantern', function () { releaseLantern(ctx); });
+    ctx.action('open-lily', function () { ctx.next(); });
     ctx.action('bring-cake', function () { ctx.next(); });
   }
 
   function enter(ctx) {
+    var f = ctx.forward();
+    if (f && cakeBtn) {
+      cakeBtn.setAttribute('data-action', f.action);
+      BDAY.ui.label(cakeBtn, f.label);
+    }
     released = false;
     baselineH = window.innerHeight || document.documentElement.clientHeight || 0;
     clearKbdPollers();

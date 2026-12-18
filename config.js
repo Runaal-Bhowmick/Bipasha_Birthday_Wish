@@ -24,7 +24,7 @@ window.BDAY_CONFIG = {
   lights: "",            // what the sign spells at the big moment.
                          // "" = her name. Up to 20 letters; spaces allowed.
                          // Examples: "BIPASHA", "HBD BIPASHA". Two words can wrap to two lines.
-  portrait: "assets/images/person.png",   // her picture for the "Starring" slide. "" = none
+  portrait: "assets/images/Bipasha Images/Projector Images/Bipasha (7).jpg",   // her picture for the "Starring" slide. "" = none
 
   /* ---------- 2. Who it's from -------------------------------------------- */
   from: "",              // your name. "" = your name is never shown anywhere
@@ -55,23 +55,23 @@ window.BDAY_CONFIG = {
   // example line below, remove the // in front of it and change the file name.
   // To remove a photo, delete its line.
   photos: [
-    { src: "assets/images/Bipasha Images/Bipasha (1).jpg", caption: "" },
-    { src: "assets/images/Bipasha Images/Bipasha (2).jpg", caption: "" },
-    { src: "assets/images/Bipasha Images/Bipasha (3).jpg", caption: "" },
-    { src: "assets/images/Bipasha Images/Bipasha (4).jpg", caption: "" },
-    { src: "assets/images/Bipasha Images/Bipasha (5).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Projector Images/Bipasha (1).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Projector Images/Bipasha (3).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Projector Images/Bipasha (13).jpg", caption: "" },
+    { src: "assets/images/Bipasha Images/Projector Images/Bipasha (17).jpg", caption: "" },
   ],
   fogPhoto: "assets/images/Fog_Collage.jpg",   // picture hidden under the steamy fog window
   asciiPortrait: {                             // living ASCII portrait scene (after projector)
-    src: "assets/images/Bipasha Images/Bipasha (6).jpg",
+    src: "assets/images/Bipasha Images/ASCII Image/Bipasha (7).jpg",
     eyes: [
-      { x: 0.422, y: 0.352, w: 0.044, h: 0.024 },
-      { x: 0.478, y: 0.338, w: 0.044, h: 0.024 }
+      { x: 0.432, y: 0.405, w: 0.038, h: 0.022 },
+      { x: 0.495, y: 0.394, w: 0.038, h: 0.022 }
     ],
-    face: { x: 0.456, y: 0.375, w: 0.095, h: 0.125 },
-    wind: { x: -0.9, y: -0.15 },
+    face: { x: 0.464, y: 0.405, w: 0.12, h: 0.145 },
+    wind: { x: 0.85, y: -0.1 },
+    mask: { top: 0.25, bottom: 0.94, headRx: 0.16, torsoRx: 0.28, torsoY: 0.60, torsoCx: 0.48 },
     body: [
-      [[0.46, 0.48], [0.76, 0.46], [0.79, 1.0], [0.32, 1.0]]
+      [[0.16, 0.56], [0.76, 0.54], [0.80, 0.98], [0.12, 0.98]]
     ],
     hand: [],
     fingers: []
@@ -218,8 +218,14 @@ window.BDAY_CONFIG = {
       release: "Release the lantern",
       rising: "(Up it goes into the night sky...)",
       released: "(Your wish is in the stars, {name}.)",
+      toLily: "Watch something bloom",
       bringCake: "Bring out the cake",
       inputAria: "Write your wish for the lantern"
+    },
+    lily: {                                               // scene 8: 3D neon purple lily bouquet
+      replay: "Replay",
+      bringCake: "Bring out the cake",
+      canvasAria: "3D animated neon purple Oriental lily bouquet"
     },
     cake: {                                               // scene 4: build cake, strike match, light candles, wish
       buildLine: "Let’s build it first.",
