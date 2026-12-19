@@ -30,8 +30,8 @@ window.BDAY_CONFIG = {
   from: "",              // your name. "" = your name is never shown anywhere
   replyLink: "",         // optional: a link she can tap at the very end to message you,
                          // e.g. "https://wa.me/6281234567890". "" = no button
-  giftVideo: "assets/Gift2/Birthday_Gift_2.mp4", // local video played fullscreen when she taps "Play"
-  giftLink: "https://youtu.be/zEenUSNHwaU",       // fallback link if giftVideo is ""
+  giftVideo: "", // local video (or YouTube URL) played fullscreen when she taps "Play"
+  giftLink: "https://youtube.com/shorts/-5cOoNvxNJU?feature=share", // YouTube embed or link if giftVideo is ""
 
   /* ---------- 3. Dates and clocks ----------------------------------------- */
   birthdayDate: "2026-12-28", // optional, written "YYYY-MM-DD", e.g. "2026-12-01".
