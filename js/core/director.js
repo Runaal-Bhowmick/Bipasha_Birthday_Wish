@@ -2,7 +2,7 @@
    Scenes, transitions (dip / cut / recede), the slate, error isolation and the failsafe tape. */
 (function (BDAY) {
   'use strict';
-  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'ascii', 'lantern', 'lily', 'cake', 'peak', 'card', 'river', 'curtain', 'sleigh', 'gift', 'ending'];
+  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'ascii', 'lantern', 'seasons', 'cake', 'peak', 'card', 'river', 'curtain', 'sleigh', 'gift', 'ending'];
   var ENTRY = {
     headphones: { action: 'replay', label: 'curtain.replay', via: 'dip' },
     dark: { action: 'enter-room', label: 'headphones.ready', via: 'dip' },
@@ -11,8 +11,8 @@
     projector: { action: 'projector-on', label: 'calendar.celebrate', via: 'dip' },
     ascii: { action: 'open-ascii', label: 'projector.toAscii', via: 'dip' },
     lantern: { action: 'open-lantern', label: 'ascii.toLantern', via: 'dip' },
-    lily: { action: 'open-lily', label: 'lantern.toLily', via: 'dip' },
-    cake: { action: 'bring-cake', label: 'lily.bringCake', via: 'dip' },
+    seasons: { action: 'open-seasons', label: 'lantern.toSeasons', via: 'dip' },
+    cake: { action: 'bring-cake', label: 'seasons.bringCake', via: 'dip' },
     peak: { action: 'blow', label: 'cake.hold', via: 'cut' },
     card: { action: 'open-card', label: 'peak.openCard', via: 'recede' },
     river: { action: 'open-river', label: 'card.toRiver', via: 'dip' },
@@ -25,7 +25,7 @@
     dark: ['ready', 'locked', 'lighting', 'lit'], record: ['spinning', 'ready'],
     calendar: ['opening', 'flipping', 'december', 'birthday'],
     projector: ['slide-0'], ascii: ['revealing', 'alive'], lantern: ['typing', 'rising', 'sky'],
-    lily: ['growing', 'bloomed'],
+    seasons: ['growing', 'grown'],
     cake: ['build', 'unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
     peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'],
     river: ['floating'], curtain: ['fading', 'ghost'],

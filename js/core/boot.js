@@ -65,7 +65,7 @@
         'calendar.mondayJoke', 'calendar.birthday',
         'projector.next', 'projector.toAscii', 'projector.toLantern',
         'projector.bringCake', 'ascii.replay', 'ascii.paperMode', 'ascii.darkMode', 'ascii.toLantern',
-        'lantern.release', 'lantern.bringCake', 'cake.buildLine', 'cake.addLayer', 'cake.layerCounter', 'cake.buildHint', 'cake.strike',
+        'lantern.release', 'lantern.toSeasons', 'lantern.bringCake', 'seasons.bringCake', 'cake.buildLine', 'cake.addLayer', 'cake.layerCounter', 'cake.buildHint', 'cake.strike',
         'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.swipeHint', 'card.toRiver', 'card.lightsOff', 'card.readAll',
         'river.lightsOff', 'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
         'sleigh.label', 'mascot.say', 'mascot.blush', 'mascot.dance', 'mascot.cheer',
@@ -77,7 +77,7 @@
       { spec: '700 1em "Courier Prime"', text: script, family: 'Courier Prime' },
       { spec: 'italic 400 1em "Courier Prime"', text: script, family: 'Courier Prime' },
       { spec: '700 1em "Shantell Sans"', text: hand, family: 'Shantell Sans' },
-      { spec: '400 1em "Shrikhand"', text: words(['lock.title', 'peak.title', 'curtain.title', 'ending.title']), family: 'Shrikhand' }
+      { spec: '400 1em "Shrikhand"', text: words(['lock.title', 'seasons.finalLine', 'peak.title', 'curtain.title', 'ending.title']), family: 'Shrikhand' }
     ];
   }
   async function panels() {

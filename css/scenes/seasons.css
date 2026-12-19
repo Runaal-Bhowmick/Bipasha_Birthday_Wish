@@ -1,0 +1,90 @@
+/* =====================================================================
+   css/scenes/seasons.css · scene 8 `seasons`: One tree · four seasons
+   Exact Three.js port of Argupta99/creative-code-reels/one-tree-four-seasons
+   with scoped mobile-friendly glass season controls inside the dock.
+   ===================================================================== */
+
+.scene--seasons{
+  overflow:hidden;
+  background:#05060a;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+.scene--seasons .seasons-gl{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:auto;
+  touch-action:none;
+}
+
+.scene--seasons::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:calc(var(--dock-h) + env(safe-area-inset-bottom) + 18px);
+  pointer-events:none;
+  background:linear-gradient(to top, rgba(5,6,10,.78) 0%, rgba(5,6,10,.36) 54%, rgba(5,6,10,0) 100%);
+  z-index:1;
+}
+
+.scene-ui--seasons .dock{
+  gap:var(--sp-3);
+}
+
+.scene-ui--seasons .seasons-label{
+  font:600 13px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing:3px;
+  color:#fff;
+  opacity:.88;
+  min-width:120px;
+  text-align:center;
+  text-transform:uppercase;
+}
+
+.scene-ui--seasons .seasons-acts{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:var(--sp-2) var(--sp-4);
+}
+
+.scene--seasons .seasons-final{
+  position:absolute;
+  left:50%;
+  top:calc(var(--chrome-h) + env(safe-area-inset-top) + clamp(14px, 3.2vh, 34px));
+  z-index:2;
+  width:min(92vw, 700px);
+  margin:0;
+  padding:0 8px;
+  text-align:center;
+  font:400 clamp(1.65rem, 6.2vw, 3.25rem)/1.14 var(--font-display, Georgia, serif);
+  color:var(--c-wick, #FFF1D6);
+  text-shadow:
+    0 4px 22px rgba(5,6,10,.92),
+    0 0 28px rgba(var(--rgb-tungsten),.45);
+  pointer-events:none;
+  opacity:0;
+  transform:translate(-50%, 10px) scale(.97);
+  transition:opacity calc(900ms * var(--t-scale)) var(--ease-out),
+             transform calc(900ms * var(--t-scale)) var(--ease-out);
+}
+.scene--seasons .seasons-final[hidden]{
+  display:none;
+}
+.scene--seasons .seasons-final.is-on{
+  opacity:1;
+  transform:translate(-50%, 0) scale(1);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .scene--seasons .seasons-final{
+    transform:translate(-50%, 0) scale(1);
+    transition-duration:180ms;
+  }
+}

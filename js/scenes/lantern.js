@@ -241,7 +241,7 @@
       }
     });
     ctx.action('release-lantern', function () { releaseLantern(ctx); });
-    ctx.action('open-lily', function () { ctx.next(); });
+    ctx.action('open-seasons', function () { ctx.next(); });
     ctx.action('bring-cake', function () { ctx.next(); });
   }
 

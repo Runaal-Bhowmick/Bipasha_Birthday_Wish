@@ -246,14 +246,17 @@ window.BDAY_CONFIG = {
       release: "Release the lantern",
       rising: "(Up it goes into the night sky...)",
       released: "(Your wish is in the stars, {name}.)",
-      toLily: "Watch something bloom",
+      toSeasons: "Watch the seasons",
       bringCake: "Bring out the cake",
       inputAria: "Write your wish for the lantern"
     },
-    lily: {                                               // scene 8: 3D neon purple lily bouquet
+    seasons: {                                            // scene 8: one tree · four seasons
+      growing: "GROWING",
       replay: "Replay",
       bringCake: "Bring out the cake",
-      canvasAria: "3D animated neon purple Oriental lily bouquet"
+      finalLine: "Finally It's December and Finally It's Your Birthday",
+      canvasAria: "Interactive 3D tree cycling automatically through winter, spring, summer and autumn",
+      names: ["WINTER", "SPRING", "SUMMER", "AUTUMN"]
     },
     cake: {                                               // scene 4: build cake, strike match, light candles, wish
       buildLine: "Let’s build it first.",
