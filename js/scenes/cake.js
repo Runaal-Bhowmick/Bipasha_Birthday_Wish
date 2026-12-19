@@ -1054,6 +1054,9 @@
       return;
     }
     hideBuildArt();
+    if (BDAY.audio && !BDAY.audio.userPaused && BDAY.audio.state() === 'hushed') {
+      BDAY.audio.resume();
+    }
     R.slot.classList.add('is-building');
     R.mb.hidden = true;
     R.mb.classList.remove('is-spent');

@@ -5,9 +5,9 @@
 (function (BDAY) {
   'use strict';
 
-  var GROW = 5.2;
-  var SEASONS_AT = [6.6, 11.2, 15.8, 20.4]; /* exact automatic light-wave timestamps from repo uS default */
-  var END_AT = 22.8;
+  var GROW = 6.2;
+  var SEASONS_AT = [8.0, 13.6, 19.2, 24.8]; /* synced side-by-side to 28.05s seasons audio */
+  var END_AT = 28.0;
   var PAL = {
     winter: ['#050a1e', '#24345e', '#3a4a70', '#9fb4e8'],
     spring: ['#0d0718', '#4a2448', '#4a3650', '#d9b8e0'],
@@ -19,8 +19,9 @@
   var C = null, canvasEl = null, finalEl = null, seasonEl = null, replayBtn = null, cakeBtn = null;
   var mods = null, modsPromise = null, modsFailed = false;
   var eng = null; /* Three.js runtime state created once per mount */
-  var rafId = 0, running = false, finalShown = false, cakeShown = false;
+  var rafId = 0, running = false, finalShown = false, cakeShown = false, userOrbited = false;
   var S = SEASONS_AT.slice(), t0 = 0, pausedAt = 0;
+  var sAudio = null, sAudioBlob = '', sAudioWanted = false, resumeMainOnExit = false;
 
   function sm(a, b, x) {
     var t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -82,7 +83,7 @@
     var PX = renderer.getPixelRatio();
 
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 200);
+    var camera = new THREE.PerspectiveCamera(portraitFov(W, H), W / H, 0.1, 200);
 
     /* Shared lighting & season wavefront uniforms */
     var L = {
@@ -105,7 +106,7 @@
       '  for (int i = 0; i < 4; i++) { float S = uS[i]; float on = step(S, uT) * (1.0 - smoothstep(S + 1.1, S + 1.5, uT)); g += PC[i] * exp(-abs(d - front(S)) * 2.2) * on; }',
       '  return g;',
       '}',
-      'float snowB(float d){ return clamp(smoothstep(5.2, 6.2, uT) * (1.0 - passedD(uS.x, d)) + passedD(uS.w, d), 0.0, 1.0); }',
+      'float snowB(float d){ return clamp(smoothstep(6.2, 7.2, uT) * (1.0 - passedD(uS.x, d)) + passedD(uS.w, d), 0.0, 1.0); }',
       'float snowG(){ return clamp(1.0 - smoothstep(uS.x + 0.3, uS.x + 1.8, uT) + smoothstep(uS.w + 0.6, uS.w + 2.6, uT), 0.0, 1.0); }',
       'vec3 shade(vec3 n, vec3 wp, vec3 base){',
       '  vec3 c = base * (uAmb + uMoonCol * max(dot(n, uMoonDir), 0.0));',
@@ -265,7 +266,7 @@
         '  float land = min(drop, p.y - 0.03);\n' +
         '  p.y -= land; p.x += sin(ft * 2.2 + aR.z * 6.0) * 0.35 * min(ft, 1.5); p.z += cos(ft * 1.7 + aR.w * 6.0) * 0.25 * min(ft, 1.5);\n' +
         '  float onGround = step(p.y - 0.031, 0.0) * step(0.001, ft);\n' +
-        '  vAlpha = 1.0 - smoothstep(20.3, 21.8, uT) * onGround;\n' +
+        '  vAlpha = 1.0 - smoothstep(24.7, 26.2, uT) * onGround;\n' +
         '  float size = mix(0.072, 0.085, vLf) * (0.75 + 0.5 * aR.w) * grow;\n' +
         '  float rot = aR.z * 6.283 + ft * 3.0 * (1.0 - onGround);\n' +
         '  vec2 q = position.xy; q = mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * q;\n' +
@@ -451,14 +452,14 @@
     composer.addPass(lens);
     composer.addPass(new M.OutputPass());
 
-    /* OrbitControls */
+    /* OrbitControls (yields smoothly if user drags; otherwise runs cinematic choreography) */
     var controls = new M.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.6;
+    controls.autoRotate = false;
     controls.minDistance = 3;
     controls.maxDistance = 24;
     controls.maxPolarAngle = Math.PI * 0.53;
+    controls.addEventListener('start', function () { userOrbited = true; });
 
     var palCols = {};
     Object.keys(PAL).forEach(function (k) {
@@ -475,18 +476,74 @@
     resizeEngine();
   }
 
+  function portraitFov(W, H) {
+    var aspect = W / Math.max(1, H);
+    return aspect < 0.72 ? Math.min(49, 38 * Math.pow(0.72 / Math.max(0.42, aspect), 0.34)) : 38;
+  }
+
+  /* Choreographed cinematic camera shots (close-up roots -> crane up -> spring blossom close-up
+     -> sakura pullback -> summer fireflies close-up -> autumn leaves close-up -> winter finale) */
+  var CAM_SHOTS = [
+    { t: 0.0,  az: -0.25, el:  0.08, dist: 3.9,  tx:  0.00, ty: 0.35, tz: 0.00 }, /* 1. Roots emergence close-up */
+    { t: 2.2,  az: -0.28, el:  0.04, dist: 5.2,  tx:  0.00, ty: 1.05, tz: 0.00 }, /* Rising along trunk */
+    { t: 6.4,  az: -0.32, el: -0.03, dist: 11.8, tx:  0.00, ty: 2.15, tz: 0.00 }, /* 2. Wide Winter + lantern + moon */
+    { t: 8.2,  az: -0.22, el: -0.04, dist: 10.6, tx:  0.05, ty: 2.25, tz: 0.00 }, /* Spring wave starts rising */
+    { t: 10.4, az:  0.18, el: -0.10, dist: 4.5,  tx:  0.10, ty: 2.85, tz: 0.20 }, /* 3. Intimate sakura blossom close-up */
+    { t: 13.4, az:  0.40, el: -0.02, dist: 11.2, tx:  0.00, ty: 2.25, tz: 0.00 }, /* 4. Full sakura canopy panorama */
+    { t: 16.4, az: -0.14, el: -0.06, dist: 5.2,  tx: -0.25, ty: 2.45, tz: 0.25 }, /* 5. Summer leaves + fireflies close-up */
+    { t: 18.8, az: -0.44, el: -0.05, dist: 6.2,  tx: -0.10, ty: 2.35, tz: 0.15 }, /* Sweep across lanterns */
+    { t: 21.0, az: -0.58, el: -0.04, dist: 4.7,  tx:  0.15, ty: 2.65, tz: 0.10 }, /* 6. Autumn crimson & amber close-up */
+    { t: 24.4, az: -0.36, el: -0.02, dist: 11.8, tx: -0.05, ty: 2.15, tz: 0.00 }, /* 7. Pull-back showing leaf carpet */
+    { t: 28.0, az: -0.30, el: -0.02, dist: 12.2, tx: -0.05, ty: 2.25, tz: 0.00 }  /* Hero snowy Winter + December title */
+  ];
+
+  function evalCinematicCam(t) {
+    var n = CAM_SHOTS.length;
+    if (t <= CAM_SHOTS[0].t) return CAM_SHOTS[0];
+    if (t >= CAM_SHOTS[n - 1].t) {
+      var last = CAM_SHOTS[n - 1];
+      return { az: last.az + (t - last.t) * 0.04, el: last.el, dist: last.dist, tx: last.tx, ty: last.ty, tz: last.tz };
+    }
+    for (var i = 0; i < n - 1; i++) {
+      var a = CAM_SHOTS[i], b = CAM_SHOTS[i + 1];
+      if (t >= a.t && t <= b.t) {
+        var u = sm(a.t, b.t, t);
+        return {
+          az: a.az + (b.az - a.az) * u,
+          el: a.el + (b.el - a.el) * u,
+          dist: a.dist + (b.dist - a.dist) * u,
+          tx: a.tx + (b.tx - a.tx) * u,
+          ty: a.ty + (b.ty - a.ty) * u,
+          tz: a.tz + (b.tz - a.tz) * u
+        };
+      }
+    }
+    return CAM_SHOTS[n - 1];
+  }
+
+  function applyCamPose(p) {
+    if (!eng) return;
+    var cosEl = Math.cos(p.el);
+    eng.controls.target.set(p.tx, p.ty, p.tz);
+    eng.camera.position.set(
+      p.tx + p.dist * cosEl * Math.sin(p.az),
+      p.ty + p.dist * Math.sin(p.el),
+      p.tz + p.dist * cosEl * Math.cos(p.az)
+    );
+  }
+
   function resetCamera() {
     if (!eng) return;
-    /* Exact camera position, target & orbit framing from one-tree-four-seasons */
-    eng.camera.position.set(-3.5, 1.7, 11.5);
-    eng.controls.target.set(0, 2.2, 0);
-    eng.controls.maxDistance = 22;
+    userOrbited = false;
+    eng.controls.autoRotate = false;
+    applyCamPose(evalCinematicCam(0));
     eng.controls.update();
   }
 
   function resizeEngine() {
     if (!eng) return;
     var W = Math.max(1, window.innerWidth || 412), H = Math.max(1, window.innerHeight || 860);
+    eng.camera.fov = portraitFov(W, H);
     eng.camera.aspect = W / H;
     eng.camera.updateProjectionMatrix();
     eng.renderer.setSize(W, H, false);
@@ -496,11 +553,97 @@
 
   function nowSec() { return (performance.now() - t0) / 1000; }
 
-  function regrow() {
+  function seasonSrc() {
+    var m = BDAY.cfg && BDAY.cfg.music;
+    return (m && m.seasonsSrc) || '';
+  }
+
+  function seasonVol() {
+    var m = BDAY.cfg && BDAY.cfg.music;
+    return m && typeof m.volume === 'number' ? m.volume : 0.9;
+  }
+
+  function initSeasonAudio() {
+    if (sAudio) return;
+    var src = seasonSrc();
+    if (!src) return;
+    try {
+      sAudio = new Audio();
+      sAudio.preload = 'auto';
+      sAudio.loop = false;
+      sAudio.setAttribute('playsinline', '');
+      sAudio.setAttribute('hidden', '');
+      sAudio.setAttribute('aria-hidden', 'true');
+      sAudio.src = src;
+      sAudio.addEventListener('error', function () {
+        if (sAudioBlob && sAudio.src === sAudioBlob) {
+          sAudioBlob = '';
+          sAudio.src = src;
+          sAudio.load();
+        }
+      });
+      sAudio.addEventListener('ended', function () {
+        sAudioWanted = false;
+      });
+      document.body.appendChild(sAudio);
+      var unlockSA = function () {
+        if (!sAudio || sAudioWanted || !sAudio.paused) return;
+        try {
+          sAudio.muted = true;
+          var pr = sAudio.play();
+          sAudio.pause();
+          sAudio.muted = false;
+          if (pr && typeof pr.catch === 'function') pr.catch(function () { if (sAudio) sAudio.muted = false; });
+        } catch (e) { if (sAudio) sAudio.muted = false; }
+      };
+      document.addEventListener('pointerdown', unlockSA, { once: true, capture: true });
+      document.addEventListener('keydown', unlockSA, { once: true, capture: true });
+      if (!BDAY.env.file && typeof window.fetch === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        fetch(src).then(function (r) { return r && r.ok ? r.blob() : null; }).then(function (blob) {
+          if (!blob || !blob.size || !sAudio) return;
+          sAudioBlob = URL.createObjectURL(blob);
+          if (sAudio.paused && !sAudioWanted) {
+            sAudio.src = sAudioBlob;
+            sAudio.load();
+          }
+        }).catch(function () {});
+      }
+    } catch (e) {
+      sAudio = null;
+    }
+  }
+
+  function startSeasonAudio(atSec) {
+    if (!sAudio || !seasonSrc()) return;
+    if (BDAY.audio && BDAY.audio.userPaused) return;
+    if (BDAY.params && BDAY.params.audio === '0') return;
+    sAudioWanted = true;
+    try {
+      if (!BDAY.env.volumeLocked) sAudio.volume = seasonVol();
+      var sec = Math.max(0, +atSec || 0);
+      if (Math.abs((sAudio.currentTime || 0) - sec) > 0.12) sAudio.currentTime = sec;
+      var p = sAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function pauseSeasonAudio(rewind) {
+    sAudioWanted = false;
+    if (!sAudio) return;
+    try {
+      sAudio.pause();
+      if (rewind) sAudio.currentTime = 0;
+    } catch (e) { /* ignore */ }
+  }
+
+  function regrow(withAudio) {
     t0 = performance.now();
     pausedAt = 0;
+    userOrbited = false;
+    if (eng) eng.controls.autoRotate = false;
     S = SEASONS_AT.slice();
     if (eng) eng.L.uS.value.set(S[0], S[1], S[2], S[3]);
+    if (withAudio) startSeasonAudio(0);
   }
 
   function showFinalLine() {
@@ -590,9 +733,18 @@
     }
 
     if (!finalShown && (t >= SEASONS_AT[3] + 0.3 || C.reduced)) showFinalLine();
-    if (!cakeShown && (t >= END_AT || C.reduced)) showCakeControl();
+    if (!cakeShown && (t >= END_AT || C.reduced)) {
+      pauseSeasonAudio(false);
+      showCakeControl();
+    }
 
-    eng.controls.update();
+    if (!userOrbited) {
+      applyCamPose(evalCinematicCam(t));
+      eng.controls.update();
+    } else {
+      eng.controls.autoRotate = true;
+      eng.controls.update();
+    }
     eng.composer.render();
   }
 
@@ -627,10 +779,11 @@
       hideFinalLine();
       [cakeBtn, replayBtn].forEach(function (n) { if (n) n.setAttribute('hidden', ''); });
       ctx.phase('growing');
-      regrow();
+      regrow(true);
       BDAY.sfx.play('flip', { gain: 0.35 });
     });
 
+    initSeasonAudio();
     /* Start preloading Three.js in background */
     loadThreeModules();
   }
@@ -645,7 +798,16 @@
     running = true;
     cakeShown = false;
     hideFinalLine();
-    regrow();
+    pauseSeasonAudio(true);
+
+    /* Silence main birthday tune during seasons; remember so next scene resumes cleanly */
+    var mainState = BDAY.audio && BDAY.audio.state ? BDAY.audio.state() : 'idle';
+    resumeMainOnExit = /^(playing|hushed)$/.test(mainState);
+    if (BDAY.audio && mainState === 'playing') {
+      BDAY.audio.hush(350, { cut: 'start' });
+    }
+
+    regrow(false);
     if (ctx.reduced) { t0 = performance.now() - END_AT * 1000; }
 
     [cakeBtn, replayBtn].forEach(function (n) { if (n) n.setAttribute('hidden', ''); });
@@ -653,15 +815,31 @@
     BDAY.ui.chrome.mode('on');
     ctx.phase('growing');
 
+    ctx.on(BDAY, 'audio', function (d) {
+      if (!ctx.isCurrent() || !running) return;
+      if (d && d.userPaused) {
+        pauseSeasonAudio(false);
+      } else if (d && !d.userPaused && nowSec() < END_AT && !ctx.reduced) {
+        if (d.state === 'playing' && BDAY.audio) BDAY.audio.hush(0);
+        startSeasonAudio(nowSec());
+      }
+    });
+
     ctx.on(BDAY, 'visibility', function (d) {
       if (!ctx.isCurrent()) return;
-      if (d && d.hidden) pausedAt = performance.now();
-      else if (pausedAt) { t0 += performance.now() - pausedAt; pausedAt = 0; }
+      if (d && d.hidden) {
+        pausedAt = performance.now();
+        pauseSeasonAudio(false);
+      } else if (pausedAt) {
+        t0 += performance.now() - pausedAt;
+        pausedAt = 0;
+        if (running && nowSec() < END_AT && !ctx.reduced) startSeasonAudio(nowSec());
+      }
     });
 
     /* Failsafe: ensure controls reveal even if Three.js CDN is slow/offline */
-    ctx.at(21500, showFinalLine);
-    ctx.at(24000, showCakeControl);
+    ctx.at(25500, showFinalLine);
+    ctx.at(28600, function () { pauseSeasonAudio(false); showCakeControl(); });
 
     loadThreeModules().then(function (M) {
       if (!ctx.isCurrent()) return;
@@ -673,7 +851,7 @@
           resetCamera();
           resizeEngine();
         }
-        regrow();
+        regrow(!ctx.reduced);
         if (ctx.reduced) t0 = performance.now() - END_AT * 1000;
         if (!rafId) rafId = requestAnimationFrame(loop);
       } catch (err) {
@@ -689,17 +867,24 @@
 
   function exit() {
     running = false;
+    pauseSeasonAudio(true);
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     if (eng && eng.controls) eng.controls.enabled = false;
+    if (resumeMainOnExit && BDAY.audio && !BDAY.audio.userPaused && BDAY.audio.state() === 'hushed') {
+      BDAY.audio.resume();
+    }
+    resumeMainOnExit = false;
   }
 
   function reset() {
     running = false;
+    pauseSeasonAudio(true);
+    resumeMainOnExit = false;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     cakeShown = false;
     hideFinalLine();
     pausedAt = 0;
-    regrow();
+    regrow(false);
     if (eng && eng.controls) eng.controls.enabled = false;
     [cakeBtn, replayBtn].forEach(function (n) { if (n) n.setAttribute('hidden', ''); });
   }

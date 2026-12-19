@@ -86,6 +86,7 @@ window.BDAY_CONFIG = {
   /* ---------- 6. Music ----------------------------------------------------- */
   music: {
     src: "assets/audio/hbd.mp3",   // "" = no music at all
+    seasonsSrc: "assets/audio/her-cut.mp3", // soundtrack played during Scene 8 (four seasons)
     volume: 0.9,                   // 0 (silent) to 1 (full)
     // At the big moment the room sings "happy birthday dear ..." and her name
     // lights up exactly on the name. These three numbers fit hbd.mp3 only.
