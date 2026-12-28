@@ -207,7 +207,7 @@
 
   BDAY.scene('river', {
     phases: ['floating'],
-    entry: { action: 'open-river', label: 'card.toRiver', via: 'dip' },
+    entry: { action: 'open-river', label: 'peak.toRiver', via: 'dip' },
     mount: mount,
     enter: enter,
     exit: exit,

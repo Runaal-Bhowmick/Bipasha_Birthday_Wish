@@ -250,13 +250,8 @@
     out.photos = safe(function () { return photos(r.photos, p); }, []);
     out.asciiPortrait = safe(function () { return asciiPortrait(r.asciiPortrait, out.portrait); }, asciiPortrait(null, out.portrait));
     out.music = safe(function () { return music(r.music, p); }, music({}, {}));
-    var msg = safe(function () { return message(r.message, p.lines); }, { lines: [], cards: [] });
-    if (!msg.cards.length && p.lines == null && r.blankCards > 0) {
-      var bc = Math.min(24, Math.max(0, Math.floor(+r.blankCards || 0)));
-      for (var bi = 0; bi < bc; bi++) msg.cards.push([]);
-    }
-    out.lines = msg.lines;
-    out.cards = msg.cards;
+    out.lines = [];
+    out.cards = [];
     out.analyticsId = safe(function () {
       var id = str(r.googleAnalyticsId).trim();
       return /^G-[A-Z0-9]{4,}$/i.test(id) ? id : '';

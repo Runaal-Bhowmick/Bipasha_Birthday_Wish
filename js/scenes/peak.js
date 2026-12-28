@@ -570,7 +570,7 @@
     dipUntil = BDAY.clock.now() + 520;           // the dimmer is up: building here is invisible
     BDAY.clock.after(40, guard(function () { tryBuild(d.to === 'cake'); }));
   }
-  function onSceneEnter(d) { if (d && !built && /^(cake|peak|card|curtain)$/.test(d.id)) tryBuild(true); }
+  function onSceneEnter(d) { if (d && !built && /^(cake|peak|curtain)$/.test(d.id)) tryBuild(true); }
   function onResize() {
     if (!built || !m) return;
     if (sameSize(sizes(), lastSz)) { geometry(); return; }
@@ -624,11 +624,10 @@
     title = U().el('h2', { class: 'display peak-title' });
     BDAY.ui.text(title, 'peak.title');
     made = U().el('p', { class: 'direction peak-made', hidden: true });
-    fwd = BDAY.ui.tape('peak.openCard', 'open-card');   // re-labelled on enter (lights-off with no cards)
+    fwd = BDAY.ui.tape('peak.toRiver', 'open-river');
     ctx.ui.insertBefore(title, ctx.dock);
     ctx.dock.appendChild(made);
     ctx.dock.appendChild(fwd);
-    ctx.action('open-card', function () { ctx.next(); });
     ctx.action('open-river', function () { ctx.next(); });
     ctx.action('lights-off', function () { ctx.next(); });
     ctx.action('encore', encore);

@@ -7,7 +7,7 @@
 (function (BDAY) {
   'use strict';
   var VB_W = 120, VB_H = 300, BULB_Y = 74 / 300; /* the art's viewBox and where the bulb sits in it */
-  var lamp, glow, bulb, lit, dir, title, playbill, credit, toGift, read, reply, relight;
+  var lamp, glow, bulb, lit, dir, title, playbill, credit, toGift, reply, relight;
   var spot = null, on = false, WAIT = 'curtain-wait', UNLIT = 0.35, gaffers;
   var LAND = '(orientation: landscape) and (max-height: 500px)';
 
@@ -52,8 +52,8 @@
     n.overflowWrap = n.width = '';
     if (word > room && fs > 0) n.fontSize = 'max(var(--step-1), ' + Math.floor(fs * room / word * 10) / 10 + 'px)';
   }
-  function controls() { return [toGift, read, reply, relight].filter(Boolean); }
-  function offers(b) { return b !== read || (BDAY.cfg.cards && BDAY.cfg.cards.length > 0); }
+  function controls() { return [toGift, reply, relight].filter(Boolean); }
+  function offers(b) { return !!b; }
 
   /* ---- layout: measure the dock's final state in a hidden clone, then stand the lamp above it,
      its bulb at 30 % of the height on phones and 34 % on desktop when there is room ---- */
@@ -68,7 +68,7 @@
       /* every part that will be on screen at 4.4 s: the lines that have words, the controls on offer */
       Array.prototype.forEach.call(c.querySelectorAll('[data-part]'), function (n) {
         var p = n.getAttribute('data-part');
-        var shown = p === 'text' ? !!n.textContent : p === 'read' ? offers(read) : true;
+        var shown = p === 'text' ? !!n.textContent : true;
         if (shown) n.removeAttribute('hidden'); else n.setAttribute('hidden', '');
       });
       var b = c.getBoundingClientRect(), first = c.querySelector('[data-part]:not([hidden])');
@@ -166,7 +166,7 @@
 
   BDAY.scene('curtain', {
     phases: ['fading', 'ghost'],
-    entry: { action: 'lights-off', label: 'card.lightsOff', via: 'cut' },
+    entry: { action: 'lights-off', label: 'river.lightsOff', via: 'cut' },
     mount: function (root, ctx) {
       var el = U().el, ui = BDAY.ui, c = BDAY.cfg;
       lamp = U().svg('svg', { class: 'curtain-lamp', viewBox: '0 0 ' + VB_W + ' ' + VB_H, 'aria-hidden': 'true', focusable: 'false' });
@@ -183,12 +183,11 @@
       var bill = el('div', { class: 'curtain-bill' }, dir, title, playbill, credit);
       toGift = ui.tape('curtain.toGift', 'to-gift');
       toGift.classList.add('curtain-gift');
-      read = ui.tape('card.readAll', 'read-all', { variant: 'gaffer' });
       reply = c.replyLink ? ui.linkTape(c.from ? 'curtain.reply' : 'curtain.replyNoName', c.replyLink, 'reply') : null;
       relight = ui.ghost('curtain.relight', 'relight');
-      controls().forEach(function (b) { b.setAttribute('data-part', b === read ? 'read' : 'ctl'); });
-      /* the gaffer row leaves the layout when it has nothing to hold (no cards and no reply link) */
-      gaffers = el('div', { class: 'dock__row curtain-gaffers', hidden: !(offers(read) || reply) }, read, reply);
+      controls().forEach(function (b) { b.setAttribute('data-part', 'ctl'); });
+      /* the gaffer row leaves the layout when it has nothing to hold (no reply link) */
+      gaffers = el('div', { class: 'dock__row curtain-gaffers', hidden: !reply }, reply);
       var acts = el('div', { class: 'curtain-acts' }, el('div', { class: 'dock__row' }, toGift), gaffers, relight);
       ctx.dock.appendChild(bill);
       ctx.dock.appendChild(acts);
@@ -244,7 +243,7 @@
       });
       ctx.at(4400, function () {
         ctx.phase('ghost');
-        [read, reply, relight].forEach(function (b) { if (b && offers(b)) reveal(b); });
+        [reply, relight].forEach(function (b) { if (b) reveal(b); });
         reveal(toGift, { focus: true });
       });
     },

@@ -195,7 +195,7 @@
   if (BDAY.on) {
     BDAY.on('scene:enter', function (d) {
       var id = d && d.id;
-      if (id === 'cake' || id === 'peak' || id === 'card' || id === 'river' || id === 'curtain' || id === 'sleigh' || id === 'gift') {
+      if (id === 'cake' || id === 'peak' || id === 'river' || id === 'curtain' || id === 'sleigh' || id === 'gift') {
         preloadGiftBlob();
       }
     });
@@ -288,9 +288,7 @@
         var loader = el('div', { class: 'gift-cinema__loader', 'aria-hidden': 'true' },
           el('span', { class: 'gift-cinema__spinner' })
         );
-        var closeBtn = BDAY.ui.ghost('gift.closeVideo', 'close-gift-video', { hidden: false });
-        closeBtn.className = 'ghost gift-cinema__close';
-        var frame = el('div', { class: 'gift-cinema__frame' }, video, loader, closeBtn);
+        var frame = el('div', { class: 'gift-cinema__frame' }, video, loader);
         var cinema = el('div', { class: 'gift-cinema' }, frame);
         ov.appendChild(cinema);
         s.video = video;
@@ -541,7 +539,6 @@
         if (BDAY.ui.text(noteEl, 'gift.playMissing', null, { say: true })) BDAY.ui.show(noteEl);
       }
     });
-    BDAY.ui.onAction('close-gift-video', function () { BDAY.ui.overlay.close(); });
     ctx.action('finish-show', function () { ctx.next(); });
   }
 

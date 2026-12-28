@@ -1,5 +1,5 @@
 /* ==========================================================================
-   headphones — pre-show audio guidance: headphones & 50% volume
+   headphones — pre-show audio guidance: phone volume at 50%
    ========================================================================== */
 (function (BDAY) {
   'use strict';
@@ -83,39 +83,40 @@
     }
   }
 
-  var HEADPHONES_SVG =
+  var VOLUME_SVG =
     '<svg class="hp-svg" viewBox="0 0 160 160" aria-hidden="true" focusable="false">' +
       '<defs>' +
-        '<linearGradient id="hp-band" x1="0" y1="0" x2="1" y2="0">' +
+        '<linearGradient id="hp-phone" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#353147"/>' +
+          '<stop offset="1" stop-color="#191624"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="hp-frame" x1="0" y1="0" x2="1" y2="1">' +
           '<stop offset="0" stop-color="#8A6239"/>' +
           '<stop offset=".5" stop-color="#D9B480"/>' +
           '<stop offset="1" stop-color="#8A6239"/>' +
         '</linearGradient>' +
-        '<linearGradient id="hp-cup" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0" stop-color="#FFB25B"/>' +
-          '<stop offset=".55" stop-color="#E8577B"/>' +
-          '<stop offset="1" stop-color="#7D203C"/>' +
+        '<linearGradient id="hp-screen" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#221E32"/>' +
+          '<stop offset="1" stop-color="#12101D"/>' +
         '</linearGradient>' +
       '</defs>' +
-      /* pulsing warm sound rings around center */
-      '<circle class="hp-wave hp-wave--1" cx="80" cy="88" r="56" fill="none" stroke="#FFB25B" stroke-width="1.4" stroke-dasharray="6 8" opacity=".5"/>' +
-      '<circle class="hp-wave hp-wave--2" cx="80" cy="88" r="68" fill="none" stroke="#FFF1D6" stroke-width="1.1" stroke-dasharray="4 10" opacity=".35"/>' +
-      /* headband arch */
-      '<path d="M32 88 V76 C32 45 53 26 80 26 C107 26 128 45 128 76 V88" fill="none" stroke="url(#hp-band)" stroke-width="9" stroke-linecap="round"/>' +
-      '<path d="M40 50 C52 35 66 30 80 30 C94 30 108 35 120 50" fill="none" stroke="#FFF1D6" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>' +
-      /* brass stems */
-      '<rect x="28" y="76" width="8" height="20" rx="4" fill="#D9B480"/>' +
-      '<rect x="124" y="76" width="8" height="20" rx="4" fill="#D9B480"/>' +
-      /* left earcup + cushion */
-      '<rect x="20" y="84" width="22" height="40" rx="10" fill="url(#hp-cup)" stroke="#1B1720" stroke-width="1.8"/>' +
-      '<rect x="38" y="88" width="9" height="32" rx="4.5" fill="#2A2636" stroke="#D9B480" stroke-width="1.2"/>' +
-      /* right earcup + cushion */
-      '<rect x="118" y="84" width="22" height="40" rx="10" fill="url(#hp-cup)" stroke="#1B1720" stroke-width="1.8"/>' +
-      '<rect x="113" y="88" width="9" height="32" rx="4.5" fill="#2A2636" stroke="#D9B480" stroke-width="1.2"/>' +
-      /* inner musical / sound note accent */
-      '<path d="M74 96 V72 L94 67 V91" fill="none" stroke="#FFF1D6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="69" cy="97" r="5.5" fill="#FFB25B"/>' +
-      '<circle cx="89" cy="92" r="5.5" fill="#FFB25B"/>' +
+      /* pulsing warm sound rings around the phone */
+      '<circle class="hp-wave hp-wave--1" cx="80" cy="80" r="56" fill="none" stroke="#FFB25B" stroke-width="1.4" stroke-dasharray="6 8" opacity=".5"/>' +
+      '<circle class="hp-wave hp-wave--2" cx="80" cy="80" r="68" fill="none" stroke="#FFF1D6" stroke-width="1.1" stroke-dasharray="4 10" opacity=".35"/>' +
+      /* smartphone body */
+      '<rect x="52" y="28" width="56" height="104" rx="13" fill="url(#hp-phone)" stroke="url(#hp-frame)" stroke-width="2.4"/>' +
+      '<rect x="57" y="36" width="46" height="88" rx="8" fill="url(#hp-screen)"/>' +
+      /* top speaker slot & bottom home bar */
+      '<rect x="72" y="31.5" width="16" height="2.4" rx="1.2" fill="#D9B480" opacity=".75"/>' +
+      '<rect x="71" y="119" width="18" height="2.2" rx="1.1" fill="#FFF1D6" opacity=".35"/>' +
+      /* musical note + 50% volume waves on the screen */
+      '<path d="M72 86 V64 L89 60 V82" fill="none" stroke="#FFF1D6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="67.5" cy="87" r="4.8" fill="#FFB25B"/>' +
+      '<circle cx="84.5" cy="83" r="4.8" fill="#FFB25B"/>' +
+      /* side sound waves outside the phone */
+      '<path d="M115 68 C120 74 120 86 115 92" fill="none" stroke="#FFB25B" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M122 61 C130 71 130 89 122 99" fill="none" stroke="#FFF1D6" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M45 68 C40 74 40 86 45 92" fill="none" stroke="#FFB25B" stroke-width="2.4" stroke-linecap="round"/>' +
     '</svg>';
 
   function still(el) {
@@ -128,7 +129,7 @@
 
     kickerEl = el('p', { class: 'hp-kicker' });
     var emblem = el('div', { class: 'hp-emblem' }, el('i', { class: 'hp-halo', 'aria-hidden': 'true' }));
-    emblem.insertAdjacentHTML('beforeend', HEADPHONES_SVG);
+    emblem.insertAdjacentHTML('beforeend', VOLUME_SVG);
 
     titleEl = el('h1', { class: 'hp-title' });
 

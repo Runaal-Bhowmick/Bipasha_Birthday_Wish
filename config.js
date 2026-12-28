@@ -98,12 +98,7 @@ window.BDAY_CONFIG = {
   },
 
   /* ---------- 7. Your message ---------------------------------------------- */
-  // One line here = one line on a card. An EMPTY line starts the next card.
-  // Up to 5 lines fit on a card; a longer card is split into smaller cards for you.
-  // No empty lines at all? Then the lines are grouped into cards of about 3.
-  // Every word is shown exactly as you type it.
   message: "",
-  blankCards: 15,        // when message is "", show this many blank cue cards instead of skipping cards
 
   /* ---------- 8. Analytics (optional) -------------------------------------- */
   googleAnalyticsId: "G-8SQ2H9J48M",   // "" = no tracking script is loaded at all
@@ -161,11 +156,11 @@ window.BDAY_CONFIG = {
       hint: "(Leave this open. It starts by itself.)",
       timerLabel: "Time left until midnight"              // read aloud by screen readers
     },
-    headphones: {                                         // pre-show: headphones & 50% volume check
+    headphones: {                                         // pre-show: phone volume at 50%
       kicker: "Before we begin",
-      title: "Put on your headphones or earphones",
-      volumeLabel: "Volume",
-      volumeLevel: "Keep volume around 50%",
+      title: "Set your phone volume to 50%",
+      volumeLabel: "Phone volume",
+      volumeLevel: "Keep volume at 50%",
       fullscreenReq: "Full screen mode is required for a good experience.",
       fullscreenWait: "(Tap “Enter full screen” above to continue.)",
       note: "(Music, soft crackles & little details sound best that way.)",
@@ -290,22 +285,12 @@ window.BDAY_CONFIG = {
     peak: {                                               // scene 5: your name in lights
       title: "Happy birthday,",
       wishMade: "(Wish made at {time}. Don’t tell anyone.)",
-      openCard: "Open your card",
+      toRiver: "Float your blessings",
       encore: "Light your name again",
       sr: "Happy birthday, {name}. Your name is in lights.",
       srCustom: "Happy birthday, {name}. The sign says {lights}."
     },
-    card: {                                               // scene 7: the cue cards
-      next: "Next card",
-      back: "Back",
-      counter: "{n} / {total}",
-      swipeHint: "(Swipe card left or right)",
-      cardLabel: "Card {n} of {total}",
-      toRiver: "Float your blessings",
-      lightsOff: "Turn off the lights",
-      readAll: "Read it all at once"
-    },
-    river: {                                              // scene 8: lantern river
+    river: {                                              // lantern river
       note: "(Tap any paper boat to read its blessing for the year.)",
       lightsOff: "Turn off the lights",
       blessings: [
@@ -336,16 +321,6 @@ window.BDAY_CONFIG = {
       signoff: "Always cheering for you — {from}",
       signoffNoName: "Wishing you the brightest year ahead.",
       stamp: "Celebrated on {date} · {time}"
-    },
-    letter: {                                             // the whole message on one page
-      heading: "For {nickname}",
-      stamp: "({date} · {time})",
-      signoff: "— {from}",
-      save: "Save it as a picture",
-      saved: "(Saved. Look in your downloads.)",
-      savedIos: "(Press and hold the picture to keep it.)",
-      close: "Close",
-      fileName: "a-letter-for-{name}"
     },
     curtain: {                                            // scene 9: one light stays on
       direction: "(The show’s over. One light stays on for you.)",

@@ -434,8 +434,11 @@
       chromeEl.classList.toggle('is-dim', m === 'dim');
       chromeEl.classList.toggle('is-off', m === 'off');
     },
-    slate: function (n, total) {
-      if (slateEl && text(slateEl, 'chrome.slate', { n: n, total: total })) slateEl.removeAttribute('hidden');
+    slate: function () {
+      if (slateEl) {
+        slateEl.textContent = '';
+        slateEl.setAttribute('hidden', '');
+      }
     }
   };
   function syncAudio(d) {

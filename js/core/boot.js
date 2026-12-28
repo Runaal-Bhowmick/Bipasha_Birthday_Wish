@@ -66,7 +66,7 @@
         'projector.next', 'projector.toAscii', 'projector.toLantern',
         'projector.bringCake', 'ascii.replay', 'ascii.paperMode', 'ascii.darkMode', 'ascii.toLantern',
         'lantern.release', 'lantern.toSeasons', 'lantern.bringCake', 'seasons.bringCake', 'cake.buildLine', 'cake.addLayer', 'cake.layerCounter', 'cake.buildHint', 'cake.strike',
-        'cake.light', 'cake.hold', 'peak.openCard', 'card.next', 'card.swipeHint', 'card.toRiver', 'card.lightsOff', 'card.readAll',
+        'cake.light', 'cake.hold', 'peak.toRiver',
         'river.lightsOff', 'curtain.toGift', 'curtain.replay', 'curtain.reply', 'curtain.replyNoName',
         'sleigh.label', 'mascot.say', 'mascot.blush', 'mascot.dance', 'mascot.cheer',
         'gift.open', 'gift.play', 'gift.toEnding', 'ending.line1', 'ending.line2', 'letter.save', 'letter.heading']);

@@ -105,7 +105,7 @@ html.is-hidden *,html.is-hidden *::before,html.is-hidden *::after{animation-play
 .chrome.is-off{opacity:0;visibility:hidden;transition:opacity var(--t-fast) linear, visibility 0s linear var(--t-fast)}
 .slate,.chrome__hint{font:400 var(--step--2)/1.2 var(--font-script);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--c-smoke);white-space:nowrap;
   min-width:0;overflow:hidden;text-overflow:ellipsis}   /* a long translation truncates, never collides */
-.music-toggle{max-width:58vw;display:inline-flex;align-items:center;gap:.6em;min-height:44px;margin-right:-6px;padding:0 6px 0 10px;border:0;border-radius:var(--r-focus);background:none;cursor:pointer;
+.music-toggle{max-width:58vw;margin-left:auto;display:inline-flex;align-items:center;gap:.6em;min-height:44px;margin-right:-6px;padding:0 6px 0 10px;border:0;border-radius:var(--r-focus);background:none;cursor:pointer;
   font:400 var(--step--2)/1 var(--font-script);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--c-smoke);white-space:nowrap;transition:color var(--t-fast)}
 .music-toggle__disc{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgba(157,161,188,.5);
   background:radial-gradient(circle, var(--c-surprise) 0 16%, #111 18% 30%, #2a2a33 32% 34%, #111 36% 60%, #2a2a33 62% 64%, #111 66%);

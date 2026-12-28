@@ -2,7 +2,7 @@
    Scenes, transitions (dip / cut / recede), the slate, error isolation and the failsafe tape. */
 (function (BDAY) {
   'use strict';
-  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'ascii', 'lantern', 'seasons', 'cake', 'peak', 'card', 'river', 'curtain', 'sleigh', 'gift', 'ending'];
+  var SCENES = ['headphones', 'dark', 'record', 'calendar', 'projector', 'ascii', 'lantern', 'seasons', 'cake', 'peak', 'river', 'curtain', 'sleigh', 'gift', 'ending'];
   var ENTRY = {
     headphones: { action: 'replay', label: 'curtain.replay', via: 'dip' },
     dark: { action: 'enter-room', label: 'headphones.ready', via: 'dip' },
@@ -14,8 +14,7 @@
     seasons: { action: 'open-seasons', label: 'lantern.toSeasons', via: 'dip' },
     cake: { action: 'bring-cake', label: 'seasons.bringCake', via: 'dip' },
     peak: { action: 'blow', label: 'cake.hold', via: 'cut' },
-    card: { action: 'open-card', label: 'peak.openCard', via: 'recede' },
-    river: { action: 'open-river', label: 'card.toRiver', via: 'dip' },
+    river: { action: 'open-river', label: 'peak.toRiver', via: 'dip' },
     curtain: { action: 'lights-off', label: 'river.lightsOff', via: 'cut' },
     sleigh: { action: 'open-sleigh', label: 'curtain.toGift', via: 'dip' },
     gift: { action: 'to-gift', label: 'sleigh.toGift', via: 'dip' },
@@ -27,11 +26,11 @@
     projector: ['slide-0'], ascii: ['revealing', 'alive'], lantern: ['typing', 'rising', 'sky'],
     seasons: ['growing', 'grown'],
     cake: ['build', 'unlit', 'match', 'lit', 'wish', 'listening', 'blowing', 'out'],
-    peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'], card: ['card-1'],
+    peak: ['blackout', 'sing', 'writing', 'lit', 'settled', 'encore'],
     river: ['floating'], curtain: ['fading', 'ghost'],
     sleigh: ['crossing', 'dropping', 'landed'], gift: ['closed', 'opening', 'opened'],
     ending: ['glowing', 'settled'] };
-  var KEYS = { projector: { next: 'next-photo', prev: 'prev-photo' }, card: { next: 'next-card', prev: 'prev-card', space: 'next-card' } };
+  var KEYS = { projector: { next: 'next-photo', prev: 'prev-photo' } };
   var defs = {}, placeholders = {}, ctxs = {}, shots = {}, cur = null, curPhase = null, running = null, isBusy = false;
   var started = false, crashId = null, stageEl = null, uiLayerEl = null;
 
@@ -49,7 +48,7 @@
     return { action: e.action || b.action, label: e.label || b.label, via: e.via || b.via };
   }
   function available(id) {
-    var d = def(id), dflt = id === 'projector' ? BDAY.photos.count() > 0 : id === 'ascii' ? !!(BDAY.cfg.asciiPortrait && BDAY.cfg.asciiPortrait.src) : id === 'card' ? !!(BDAY.cfg.cards && BDAY.cfg.cards.length) : true;
+    var d = def(id), dflt = id === 'projector' ? BDAY.photos.count() > 0 : id === 'ascii' ? !!(BDAY.cfg.asciiPortrait && BDAY.cfg.asciiPortrait.src) : true;
     if (typeof d.available !== 'function') return dflt;
     try { return !!d.available(BDAY.cfg); } catch (err) { fault(id, err); return dflt; }
   }
@@ -337,7 +336,7 @@
       setBusy(true);
       var exitP = from ? leave(from, 'cake', 'dip') : Promise.resolve();
       await BDAY.room.dim(true);
-      resetAll(['peak', 'card', 'river', 'curtain', 'sleigh', 'gift', 'ending'], 'relight');
+      resetAll(['peak', 'river', 'curtain', 'sleigh', 'gift', 'ending'], 'relight');
       BDAY.fx.clear();
       BDAY.audio.hush(0);
       BDAY.emit('reset', { kind: 'relight' });

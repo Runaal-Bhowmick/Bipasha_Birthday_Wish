@@ -248,12 +248,3 @@
 @keyframes gift-spin{
   to{transform:rotate(360deg)}
 }
-.gift-cinema__close{
-  position:absolute;
-  top:max(var(--sp-3), env(safe-area-inset-top));
-  right:max(var(--sp-3), env(safe-area-inset-right));
-  z-index:3;padding:.45em .9em;border-radius:var(--r-round);
-  background:rgba(var(--rgb-midnight),.72);color:var(--c-wick);
-  text-decoration-color:rgba(var(--rgb-wick),.45);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-}
